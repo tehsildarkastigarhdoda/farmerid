@@ -17,6 +17,7 @@ import './modules/staff.js';
 import './modules/outbox.js';
 import './modules/fid.js';
 import './modules/patwari.js';
+import './modules/srv.js';
 
 const q = new URLSearchParams(location.search);
 const toLegacy = () => location.replace('legacy.html' + location.search + location.hash);

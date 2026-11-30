@@ -85,7 +85,7 @@ function accountSheet() {
     <p class="mu" style="margin:-6px 0 14px">${esc(u.designation || '')}${S.boot && S.boot.tehsils ? ' · ' + esc(S.boot.tehsils.map(t => t.name).join(', ')) : ''}</p>
     <div class="list"><button class="row" data-g="set8"><span>My settings<small>Text size, language</small></span>›</button>
       <button class="row" data-g="os-pin"><span>Change my PIN<small>4 digits</small></span>›</button>
-      ${u.role === 'ADMIN' ? '<button class="row" data-g="os-signature"><span>My signature<small>For signing letters in the Outbox</small></span>›</button>' : ''}
+      ${u.role === 'ADMIN' ? '<button class="row" data-g="os-signature"><span>My signature<small>For signing letters in the Outbox</small></span>›</button><button class="row" data-g="os-srv"><span>Server update<small>Install the latest server code from here</small></span>›</button>' : ''}
       <button class="row" data-out style="color:#B42318"><span>Log out</span>${svg('out', 18)}</button></div>
     <p class="mu" style="text-align:center;margin-top:14px;font-size:12px">TehsilOS ${VERSION}</p>`, p => {
     on(p, '[data-x]', 'click', () => closeSheet());
