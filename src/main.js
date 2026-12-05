@@ -3,7 +3,7 @@ import './core/style.css';
 import { $, esc, initials } from './core/dom.js';
 import { kget, kput, kdel } from './core/store.js';
 import { S, me, rk, loadSession, saveSession, saveBoot, clearSession, inShell } from './core/session.js';
-import { api, onApi } from './core/api.js';
+import { api, onApi, loadRoutes } from './core/api.js';
 import { reset, current, register } from './core/router.js';
 import { mountShell, paintChrome } from './core/shell.js';
 import { legacyReset, legacyWarm } from './core/legacy.js';
@@ -50,6 +50,7 @@ async function logout(skipAsk) {
 }
 
 async function start() {
+  loadRoutes(); // which server runs what (Daftr switch)
   if (q.has('board') || q.has('practice')) return toLegacy();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try { const z = Number(await kget('zoom')) || 1; document.documentElement.style.setProperty('--z', z); } catch (e) {}
