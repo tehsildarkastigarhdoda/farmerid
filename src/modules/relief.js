@@ -1,4 +1,4 @@
-/* Relief cases (frozen 05.12.2026): every damage entry opens a case; the Patwari and the office (Champa Madam) complete it. */
+/* Relief cases (frozen 05.12.2026): every damage entry opens a case; the Patwari and the office complete it. */
 import { $, $$, esc, on, N, dmy, today } from '../core/dom.js';
 import { toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
 import { api } from '../core/api.js';
