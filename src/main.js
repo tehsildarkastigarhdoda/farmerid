@@ -18,6 +18,8 @@ import './modules/outbox.js';
 import './modules/fid.js';
 import './modules/patwari.js';
 import './modules/srv.js';
+import './modules/sitrep.js';
+import './modules/relief.js';
 
 const q = new URLSearchParams(location.search);
 const toLegacy = () => location.replace('legacy.html' + location.search + location.hash);

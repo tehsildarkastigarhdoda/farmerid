@@ -17,18 +17,19 @@ const BARS = {
   da: [['os-home', 'Home', 'home'], ['m28', 'Meetings', 'meet'], ['c25', 'Certificates', 'cert'], ['os-fid', 'Farmer ID', 'fid'], ['os-mods', 'More', 'more']],
   oq: [['os-home', 'Home', 'home'], ['svm12', 'SVAMITVA', 'map'], ['m28', 'Meetings', 'meet'], ['c25', 'Certificates', 'cert'], ['os-mods', 'More', 'more']],
   gq: [['os-home', 'Home', 'home'], ['os-fid', 'Farmer ID', 'fid'], ['m28', 'Meetings', 'meet'], ['svm12', 'SVAMITVA', 'map'], ['os-mods', 'More', 'more']],
-  ph: [['os-aaj', 'Aaj', 'home'], ['os-reg', 'Register', 'doc'], ['os-25', 'Aaj ke 25', 'ppl'], ['c25', 'Certificates', 'cert'], ['os-mods', 'More', 'more']],
+  ph: [['os-aaj', 'Aaj', 'home'], ['os-reg', 'Register', 'doc'], ['os-mr', 'Mausam', 'ppl'], ['c25', 'Certificates', 'cert'], ['os-mods', 'More', 'more']],
 };
 const EXTRA = () => { const k = rk(), r = role();
-  if (k === 'ph') return [['home', 'Farmer ID (old)', 'fid']];
+  if (k === 'ph') return [['os-25', 'Aaj ke 25', 'ppl'], ['os-rel', 'Relief cases', 'doc'], ['home', 'Farmer ID (old)', 'fid']];
   const L = k === 'gq' ? [['cov10', 'Coverage', 'cov']] : k === 'oq' ? [['cov10', 'Coverage', 'cov'], ['ins19', 'Insights', 'ins']]
     : [['cov10', 'Coverage', 'cov'], ['camps10', 'Camps', 'camp'], ['ins19', 'Insights', 'ins'], ['ppl83', 'People', 'ppl']];
+  if (['teh', 'da', 'nt'].indexOf(k) >= 0) { L.unshift(['os-rel', 'Relief cases', 'doc']); L.unshift(['os-sit', 'Weather SITREP', 'cov']); }
   if (['teh', 'da', 'nt', 'oq'].indexOf(k) >= 0) L.push(['os-out', 'Outbox', 'doc']);
   if (r === 'ADMIN' || r === 'DA') L.push(['os-staff', 'Staff & logins', 'lock']);
   if (r === 'ADMIN') L.push(['mast12', 'Settings & masters', 'set']);
   return L; };
 /* which tab a screen belongs to */
-const TAB_OF = { 'os-fid': 'os-fid', 'os-camp': 'os-fid', 'os-close': 'os-fid', 'os-aaj': 'os-aaj', 'os-reg': 'os-reg', 'os-reg-list': 'os-reg', 'os-card': 'os-reg', 'os-25': 'os-25', 'os-home': 'os-home', 'os-needs': 'os-home', 'os-mods': 'os-mods', 'os-staff': 'os-mods', 'os-person': 'os-mods', 'os-pin': 'os-mods', 'os-out': 'os-mods', 'os-out-new': 'os-mods', 'os-sign': 'os-mods', 'os-out-letter': 'os-mods', 'os-signature': 'os-mods',
+const TAB_OF = { 'os-mr': 'os-mr', 'os-mr-add': 'os-mr', 'os-sit': 'os-mods', 'os-rel': 'os-mods', 'os-rel-case': 'os-mods', 'os-fid': 'os-fid', 'os-camp': 'os-fid', 'os-close': 'os-fid', 'os-aaj': 'os-aaj', 'os-reg': 'os-reg', 'os-reg-list': 'os-reg', 'os-card': 'os-reg', 'os-25': 'os-25', 'os-home': 'os-home', 'os-needs': 'os-home', 'os-mods': 'os-mods', 'os-staff': 'os-mods', 'os-person': 'os-mods', 'os-pin': 'os-mods', 'os-out': 'os-mods', 'os-out-new': 'os-mods', 'os-sign': 'os-mods', 'os-out-letter': 'os-mods', 'os-signature': 'os-mods',
   home: 'os-fid', cov10: 'os-fid', camps10: 'os-fid', ins19: 'os-fid', pp19: 'os-fid', ppl83: 'os-fid', portal: 'os-fid', day19: 'os-fid', c25: 'c25', c25f: 'c25', c25p: 'c25', c25r: 'c25', c25d: 'c25', c25b: 'c25',
   m28: 'm28', m28e: 'm28', m28m: 'm28', m28r: 'm28', svm12: 'svm12', svmv12: 'svm12', svmk12: 'svm12', svmc12: 'svm12', svmr12: 'svm12', svml12: 'svm12' };
 /* older screens that now live in the new core */

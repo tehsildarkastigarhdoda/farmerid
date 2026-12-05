@@ -32,6 +32,7 @@ const SRC = {
   m28: () => api('mtg28List', {}),
   h29: () => api('home29', {}),
   out: () => api('out30List', { limit: 120 }),
+  sit: () => api('sit36Home', {}),
   fid: () => api('fid30Today', {}, { timeout: 90000 }),
   svm: () => api('svm12Get', {}, { timeout: 60000 }).then(D => ({ totals: D.totals, needs: svmNeeds(D).slice(0, 6) })),
 };
@@ -42,7 +43,7 @@ const errRow = (k, what) => `<div class="er26"><span>Couldn't load ${what}.</spa
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function keys() { const K = rk(), sv = svmOn() ? ['svm'] : [], cert = certWho() ? ['c25'] : [], mt = mtgWho() ? ['m28'] : [], ob = outWho() ? ['out'] : [];
-  return K === 'gq' ? ['h29'].concat(mt, sv) : K === 'oq' ? ['h29'].concat(mt, ob, sv, cert) : ['ins', 'day', 'al'].concat(mt, ob, sv, cert, K === 'teh' || K === 'nt' ? ['fid'] : []); }
+  return K === 'gq' ? ['h29'].concat(mt, sv) : K === 'oq' ? ['h29'].concat(mt, ob, sv, cert) : ['ins', 'day', 'al'].concat(mt, ob, sv, cert, K === 'teh' || K === 'nt' ? ['fid'] : [], K === 'teh' || K === 'da' || K === 'nt' ? ['sit'] : []); }
 async function fetchOne(k, f) {
   H.busy[k] = 1; paint();
   try { const d = await SRC[k](f); H.data[k] = d; H.err[k] = ''; H.at = Date.now(); kput(kk(k), { t: Date.now(), d }); }
@@ -88,6 +89,7 @@ export function needsList(data) {
   if (MG && MG.needs) MG.needs.forEach(n => L.unshift({ c: n.k === 'approve' || n.k === 'back' ? 'r' : 'a', t: n.t, s: 'Meetings' + (n.due ? ' · due ' + dmy(n.due).slice(0, 5) + ' ' + String(n.due).slice(11, 16) : n.date ? ' · ' + dmy(n.date).slice(0, 5) : ''), b: n.k === 'approve' ? 'Review' : n.k === 'reply' ? 'Submit' : 'Open', k: 1, go: [n.k === 'reply' ? 'm28r' : 'm28m', { id: n.mtg_id }] }));
   if (V && V.needs) V.needs.forEach(n => L.push({ c: '', t: n.t, s: 'SVAMITVA · ' + n.k, b: 'Open', go: n.a }));
   outNeeds(data.out).reverse().forEach(n => L.unshift(n));
+  if (data.sit && data.sit.needs) data.sit.needs.slice().reverse().forEach(n => L.unshift({ c: n.k === 'appr' || n.k === 'ret' ? 'r' : 'a', t: n.t, s: n.k === 'rel' ? 'Relief' : 'Weather SITREP', b: n.k === 'appr' ? 'Approve' : 'Open', k: n.k === 'appr' ? 1 : 0, go: n.go }));
   if (data.fid && data.fid.unconfirmed) L.unshift({ c: 'a', t: `${data.fid.unconfirmed} camp${data.fid.unconfirmed > 1 ? 's' : ''}: attendance not confirmed`, s: 'Farmer ID · due 1 PM', b: 'View', go: ['os-fid', {}] });
   return L;
 }
