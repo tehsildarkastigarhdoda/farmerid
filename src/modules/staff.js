@@ -52,7 +52,7 @@ register('os-staff', { title: 'Staff & logins', async render(el, a, ctx) {
     on(el, '[data-f]', 'click', b => { const s = current().args.st; s.f = b.dataset.f; draw(); });
     on(el, '[data-u]', 'click', b => go('os-person', { id: b.dataset.u }));
     on(el, '#add', 'click', () => go('os-person', { id: '' }));
-    on(el, '#inv', 'click', () => wa(`TehsilOS – Tehsil Kastigarh\nOpen: https://tehsildarkastigarhdoda.github.io/farmerid/app.html\nLog in with your first name. First PIN: 1234 – then set your own 4-digit PIN.`));
+    on(el, '#inv', 'click', () => wa(`Daftr – Tehsil Kastigarh\nOpen: https://daftr-app.github.io/ and install it.\nLog in with your first name. First PIN: 1234 – then set your own 4-digit PIN.`));
     on(el, '[data-ap]', 'click', b => busy(b, 'Approving', async () => { const r = await api('pinApprove', { req_id: b.dataset.ap }, { write: 1 }); await load(true); draw(); resetDone(r, true); })); }
   if (!D) { const r = await recall('staff30'); if (r) { D = r.d; DT = r.t; } }
   const fresh = D && Date.now() - at < 60000 && !a.fresh; BZ = !fresh; staleMark(el, D && !fresh);
@@ -61,7 +61,7 @@ register('os-staff', { title: 'Staff & logins', async render(el, a, ctx) {
 
 function wa(t) { const u = 'https://wa.me/?text=' + encodeURIComponent(t); window.open(u, '_blank', 'noopener'); }
 function resetDone(r, approved) {
-  const msg = `Namaste ${r.name} ji. Your TehsilOS PIN has been reset. Log in with your first name and PIN 1234, then set your own 4-digit PIN.\nhttps://tehsildarkastigarhdoda.github.io/farmerid/app.html`;
+  const msg = `Namaste ${r.name} ji. Your Daftr PIN has been reset. Log in with your first name and PIN 1234, then set your own 4-digit PIN.\nhttps://daftr-app.github.io/`;
   openSheet(`<div class="dn"><span class="ok">${svg('check', 34)}</span><h2>PIN reset</h2><p>${esc(r.name)} logs in with <b>1234</b> and sets his own 4-digit PIN.<br>He has been logged out on every phone.</p>
     <div class="note">Nobody – not even the Tehsildar – can see a person's PIN. A reset is the only way.</div>
     ${r.mobile ? `<a class="btn g w" href="https://wa.me/91${esc(String(r.mobile).slice(-10))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${svg('wa', 18)}Send him the message on WhatsApp</a>` : `<button class="btn g w" data-wa>${svg('wa', 18)}Share the message on WhatsApp</button>`}
@@ -92,7 +92,7 @@ register('os-person', { title: a => a.id ? 'Person' : 'Add a person', form: true
     if (!req.name) throw new Error('Write the name.'); if (req.mobile && req.mobile.length !== 10) throw new Error('Mobile must be 10 digits.');
     if (u && u.role === 'NT' && u.tehsils) req.tehsils = (u.tehsils || []).join(',');
     const r = await api('saveUser', req, { write: 1 }); await load(true); toast(u ? 'Saved' : 'Added');
-    if (!u) wa(`Namaste ${r.user.name} ji. You are added to TehsilOS, Tehsil Kastigarh.\nOpen: https://tehsildarkastigarhdoda.github.io/farmerid/app.html\nLog in with your first name and PIN 1234, then set your own 4-digit PIN.`);
+    if (!u) wa(`Namaste ${r.user.name} ji. You are added to Daftr, Tehsil Kastigarh.\nOpen: https://daftr-app.github.io/ and install it.\nLog in with your first name and PIN 1234, then set your own 4-digit PIN.`);
     back();
   });
   on(el, '[data-act]', 'click', async b => { const k = b.dataset.act;

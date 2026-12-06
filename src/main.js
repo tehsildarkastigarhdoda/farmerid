@@ -1,4 +1,4 @@
-/* TehsilOS 13 – start-up. */
+/* Daftr – start-up. */
 import './core/style.css';
 import { $, esc, initials } from './core/dom.js';
 import { kget, kput, kdel } from './core/store.js';
@@ -9,6 +9,8 @@ import { mountShell, paintChrome } from './core/shell.js';
 import { legacyReset, legacyWarm } from './core/legacy.js';
 import { busy, toast, ask } from './core/ui.js';
 import './core/refresh.js';
+import { isOld, isHome, installed, moved, gate, splashOff } from './core/place.js';
+import { onRender } from './core/router.js';
 import './modules/login.js';
 import './modules/home.js';
 import './modules/needs.js';
@@ -52,9 +54,12 @@ async function logout(skipAsk) {
 async function start() {
   loadRoutes(); // which server runs what (Daftr switch)
   if (q.has('board') || q.has('practice')) return toLegacy();
+  onRender(() => setTimeout(splashOff, 60));
+  if (isHome() && !installed()) { splashOff(); return gate(); }   // 15.1: the app must be installed
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   try { const z = Number(await kget('zoom')) || 1; document.documentElement.style.setProperty('--z', z); } catch (e) {}
-  try { await loadSession(); } catch (e) { document.body.innerHTML = '<p style="padding:24px;font:16px Inter,sans-serif">This browser cannot save data. Do not use private or incognito mode.</p>'; return; }
+  try { await loadSession(); } catch (e) { splashOff(); document.body.innerHTML = '<p style="padding:24px;font:16px Inter,sans-serif">This browser cannot save data. Do not use private or incognito mode.</p>'; return; }
+  if (isOld()) { splashOff(); return moved(); }   // 15.1: the old address forwards
   /* "Keep me logged in" left unticked: the login lasts while this browser stays open */
   if (S.session && (await kget('os:temp')) && !sessionStorage.getItem('os:alive')) { try { await api('logout', {}, { timeout: 8000 }); } catch (e) {} await clearSession(); await kdel('os:temp'); }
   if (!S.session) { mountShell(); return reset('os-login'); }
