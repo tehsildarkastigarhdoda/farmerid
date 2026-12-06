@@ -53,7 +53,7 @@ async function fetchOne(k, f) {
 const loadAll = f => Promise.all(keys().map(k => fetchOne(k, f)));
 
 const totals = ins => (ins.villages || []).reduce((a, v) => { a.total += v.total || 0; a.claimed += v.claimed || 0; a.part += v.part || 0; return a; }, { total: 0, claimed: 0, part: 0 });
-const heroG = o => `<div class="cd"><div class="hro">${o.pct != null ? ring(o.pct, 96, 9, '#0E5E3B', '#E8F2EC', Math.round(o.pct * 100) + ' percent') : ''}
+const heroG = o => `<div class="cd"><div class="hro">${o.pct != null ? ring(o.pct, 96, 9, '#15803D', '#E6F4EA', Math.round(o.pct * 100) + ' percent') : ''}
   <div class="nm"><div class="lb">${o.label}</div><div class="big">${o.big}</div><div class="of">${o.of || ''}</div></div>
   <div class="acts">${o.b.map((b, i) => `<button class="btn${i ? ' o' : ''}" data-go="${b[0]}" ${b[2] ? `data-args="${esc(JSON.stringify(b[2]))}"` : ''}>${b[1]}</button>`).join('')}</div></div></div>`;
 const heroSk = k => `<div class="cd">${H.err[k] ? errRow(k, 'figures') : `${sk(14, '40%')}<div style="height:10px"></div>${sk(46, '55%')}<div style="height:10px"></div>${sk(14, '30%')}`}</div>`;
@@ -70,7 +70,7 @@ function hero() {
     return heroG({ pct: f.total ? made / f.total : 0, label: 'Farmer ID · ' + esc(G.scope), big: N(made), of: 'of ' + N(f.total) + (G.gain != null ? `<span class="gain">+${N(G.gain)} today</span>` : ''), b: [['home', 'Farmer ID'], ['m28', 'Meetings']] }); }
   const I = H.data.ins, D = H.data.day; if (!I) return heroSk('ins');
   const T = totals(I), made = T.claimed + T.part, tdy = D ? (D.totals.made + D.totals.part) : null, pct = T.total ? made / T.total : 0, big = desk();
-  return `<div class="cd"><div class="hro">${ring(pct, big ? 132 : 96, big ? 12 : 9, '#0E5E3B', '#E8F2EC', Math.round(pct * 100) + ' percent of buckets claimed')}
+  return `<div class="cd"><div class="hro">${ring(pct, big ? 132 : 96, big ? 12 : 9, '#15803D', '#E6F4EA', Math.round(pct * 100) + ' percent of buckets claimed')}
     <div class="nm"><div class="lb">Farmer ID · buckets claimed</div><div class="big">${N(made)}</div><div class="of">of ${N(T.total)}${tdy != null ? `<span class="gain">+${N(tdy)} today</span>` : ''}</div>${D && D.totals.catch ? `<div class="of" style="font-size:12.5px">+${N(D.totals.catch)} older (catch-up from lists not uploaded daily: ${esc((D.villages || []).filter(v => v.catch).map(v => v.name + ' since ' + v.catch_since).join(', '))})</div>` : ''}</div>
     <div class="acts"><button class="btn" data-go="pp19">Upload portal files</button><button class="btn o" data-go="day19">Today's report</button></div></div>
     <div class="minis"><button class="mini" data-go="ins19">${ring(T.total ? T.part / T.total : 0, 30, 4, '#B26B00', '#FFF1DC')}<span><b>${N(T.part)}</b><span>Part-claimed</span></span></button>
@@ -131,7 +131,7 @@ function tiles() {
   const cert = sub => certWho() ? tile('c25', 'cert', '#E8F2EC', '#0E5E3B', 'Certificates', sub || (mine ? 'New for you' : 'Reports and remarks')) : '';
   const fid = sub => tile('os-fid', 'fid', '#E8F2EC', '#0E5E3B', 'Farmer ID', sub);
   const sv = sub => svmOn() ? tile('svm12', 'map', '#EAF0F8', '#2F5D9E', 'SVAMITVA', sub || (V && V.totals ? N(V.totals.cards) + ' of ' + N(V.totals.props) + ' cards' : 'Abadi deh, cards')) : '';
-  const all = `<button class="cd rowc" data-go="os-mods"><span>All modules<small>${role() === 'ADMIN' ? '5 live · 11 coming' : 'Everything in TehsilOS'}</small></span><span>›</span></button>`;
+  const all = `<button class="cd rowc" data-go="os-mods"><span>All modules<small>${role() === 'ADMIN' ? '5 live · 11 coming' : 'Everything in Daftr'}</small></span><span>›</span></button>`;
   if (K === 'nt') return `<div class="tiles">${cert()}${mt}${fid('Whole tehsil · view')}${sv('View')}</div>${all}`;
   if (K === 'da') return `<div class="tiles">${mt}${cert()}${fid('4:30 report, camps')}${tile('rep8', 'doc', '#F1F3F1', '#3F4A44', 'Reports', 'Daily, weekly')}</div>${all}`;
   if (K === 'oq') return `<div class="tiles">${sv()}${mt}${cert('View')}${fid('View')}</div>${all}`;
@@ -140,11 +140,42 @@ function tiles() {
   return `<div class="tiles">${cert()}${mt}${sv()}${tile('camps10', 'camp', '#FFF4E0', '#8A5300', 'Camps', 'Daily camps, deployment')}${tile('ins19', 'ins', '#F0EEF7', '#5B4B8A', 'Insights', 'Rank, pace, villages')}</div>
     ${role() === 'ADMIN' ? `<div class="hd" style="margin:18px 0 10px"><b>Coming soon</b><span>Only you see these</span></div><div class="tiles">${SOON.map(s => tile('os-mods', s[1], '#F1F3F1', '#5E6B63', s[0], 'Planned', 1)).join('')}</div>` : ''}${all}`;
 }
+/* 15.0 split Home: the desk (Daftr, at once) above the Farmer ID figures (Google, fill in after) */
+const isDesk = () => ['teh', 'da', 'nt'].indexOf(rk()) >= 0;
+const dk = (go, label, big, sub, cls, args) => `<button class="dk" data-go="${go}" ${args ? `data-args="${esc(JSON.stringify(args))}"` : ''}><span>${label}</span><b>${big}</b><em class="${cls || ''}">${sub}</em></button>`;
+const dkSk = label => `<div class="dk"><span>${label}</span>${sk(28, '40%')}${sk(12, '70%')}</div>`;
+const dkEr = (k, label) => `<button class="dk" data-retry="${k}"><span>${label}</span><b>–</b><em class="r">Couldn't load · tap to retry</em></button>`;
+const days = d => d ? Math.max(0, Math.floor((Date.now() - new Date(String(d).replace(' ', 'T').slice(0, 19) + '+05:30')) / 864e5)) : 0;
+const h12 = s => { const h = Number(s.slice(0, 2)), m = s.slice(3, 5); return (h % 12 || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); };
+function deskRow() {
+  const K = rk(), O = H.data.out, X = H.data.sit, F = H.data.fid, C = H.data.c25, T = [];
+  if (outWho()) { const teh = K === 'teh', lab = teh ? 'Letters to sign' : 'Letters to send';
+    if (!O) T.push(H.err.out ? dkEr('out', lab) : dkSk(lab));
+    else { const L = (O.rows || []).filter(r => teh ? (r.status === 'SIGN' || r.status === 'NUMBERED') : r.status === 'SIGNED'), old = L.reduce((m, r) => Math.max(m, days(r.updated_at)), 0);
+      T.push(dk(teh && L.length ? 'os-sign' : 'os-out', lab, N(L.length), !L.length ? 'None waiting' : old ? 'Oldest ' + old + ' day' + (old > 1 ? 's' : '') : 'Since today', !L.length ? 'ok' : old ? 'a' : '', teh ? null : { f: 'send' })); } }
+  if (!X) T.push(H.err.sit ? dkEr('sit', 'SITREP') : dkSk('SITREP'));
+  else if (X.sit) { const s = X.sit, st = s.status, lab = 'SITREP ' + h12(s.R.slice(11));
+    const sub = st === 'SHARED' ? ['Shared with DEOC', 'ok'] : st === 'APPROVED' ? ['Approved · to share', 'a'] : st === 'SUBMITTED' ? ['Waiting for approval', 'a'] : st === 'RETURNED' ? ['Returned to DA', 'r']
+      : s.got < s.of ? [(s.of - s.got) + ' halqa' + (s.of - s.got > 1 ? 's' : '') + ' not reported', 'a'] : ['All halqas reported', 'ok'];
+    T.push(dk('os-sit', lab, s.got + '/' + s.of, sub[0], sub[1], { r: s.R })); }
+  if (X && X.sit) { const r = X.rel || { open: 0, awaited: 0, ready: 0 };
+    T.push(dk('os-rel', 'Relief cases open', N(r.open), !r.open ? 'None open' : r.awaited ? r.awaited + ' awaiting documents' : r.ready ? r.ready + ' ready to send' : 'Particulars in progress', !r.open ? 'ok' : r.awaited ? 'a' : '')); }
+  if (keys().indexOf('fid') >= 0) { if (!F) T.push(H.err.fid ? dkEr('fid', 'Farmer IDs today') : dkSk('Farmer IDs today'));
+    else T.push(dk('os-fid', 'Farmer IDs today', N(F.totals.ids), F.totals.target ? 'of ' + N(F.totals.target) + ' target' : esc(F.window.label), F.totals.target && F.totals.ids >= F.totals.target / 2 ? 'ok' : 'a')); }
+  else if (certWho()) { if (!C) T.push(H.err.c25 ? dkEr('c25', 'Certificates') : dkSk('Certificates'));
+    else T.push(dk('c25', K === 'da' ? 'Files for scrutiny' : 'Certificates · new', N(C.fresh || 0), C.fresh ? 'Open Certificates' : 'Nothing new', C.fresh ? 'a' : 'ok')); }
+  return `<div class="desk">${T.join('')}</div>`;
+}
+function quick() {
+  const Q = [outWho() && ['os-out-new', 'plus', 'New letter'], ['os-sit', 'cov', 'SITREP'], ['os-rel', 'doc', 'Relief cases'], mtgWho() && ['m28', 'meet', 'Meetings']].filter(Boolean);
+  return `<div class="qa">${Q.map(q => `<button data-go="${q[0]}">${svg(q[1], 20)}<span>${q[2]}</span></button>`).join('')}</div>`;
+}
 let EL = null;
 function paint() {
   if (!EL || !current() || current().name !== 'os-home') return;
   const K = rk(), t = ist(), h = t.getUTCHours(), busy = Object.keys(H.busy).some(k => H.busy[k]);
   const lay = K === 'gq' || K === 'oq' ? (desk() ? `<div class="col">${hero()}${gqVill()}</div><div class="col">${needsCard()}${tiles()}</div>` : `<div class="col">${hero()}${needsCard()}${tiles()}${gqVill()}</div>`)
+    : isDesk() ? (desk() ? `<div class="col">${deskRow()}${hero()}${villCard()}</div><div class="col">${needsCard()}${quick()}${weekCard()}${tiles()}</div>` : `<div class="col">${deskRow()}${needsCard()}${quick()}${hero()}${tiles()}${weekCard()}${villCard()}</div>`)
     : desk() ? `<div class="col">${hero()}${villCard()}</div><div class="col">${needsCard()}${weekCard()}${tiles()}</div>` : `<div class="col">${hero()}${needsCard()}${tiles()}${weekCard()}${villCard()}</div>`;
   EL.innerHTML = `<div class="pg hm"><div class="top"><div><div class="sub">Tehsil Kastigarh · ${t.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</div>
       <h1 class="t">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${firstName() ? ', ' + esc(firstName()) : ''}</h1>${K !== 'teh' ? `<div class="sub" style="margin-top:2px">${esc(desig())}${K === 'nt' ? ' · whole tehsil' : ''}</div>` : ''}</div>

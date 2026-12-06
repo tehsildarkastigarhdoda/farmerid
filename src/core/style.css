@@ -287,3 +287,15 @@ body.sh #bb30{border-radius:16px;border-color:var(--ln);box-shadow:0 8px 24px rg
 .lgb span{background:var(--nv);color:var(--sf);border:2px solid var(--sf);border-radius:999px;font-family:var(--sr)}
 /* instant screens: a saved copy shows at once; its buttons wait for the fresh one */
 .st0 .btn,.st0 .chips button{pointer-events:none;opacity:.55}
+/* split Home: the desk row and quick actions */
+.desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.desk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dk{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;font:inherit;color:inherit;transition:transform .12s ease}
+.dk:active{transform:scale(.98)}
+.dk span{font-size:12px;color:var(--mu);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk b{font-size:26px;font-weight:700;color:var(--nv);font-variant-numeric:tabular-nums;line-height:1.15}
+.dk em{font-style:normal;font-size:12px;font-weight:500;color:var(--mu)}.dk em.ok{color:var(--ok)}.dk em.a{color:var(--am)}.dk em.r{color:var(--rd)}
+.dk .sk{margin-top:4px}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--nv);font:500 12px Inter,sans-serif;transition:transform .12s ease}
+.qa button:active{transform:scale(.97)}.qa button span{color:var(--ink);text-align:center;line-height:1.25}
