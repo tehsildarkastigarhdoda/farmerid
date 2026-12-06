@@ -27,7 +27,7 @@ export const buzz = p => { try { navigator.vibrate && navigator.vibrate(p || 15)
 export function toast(msg, kind, act) {
   let t = $('#t30'); if (!t) { t = document.createElement('div'); t.id = 't30'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
   kind = kind || 'ok'; t.className = 'on ' + kind + (act ? ' act' : '');
-  t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act.label)}</button>` : ''}`;
+  t.innerHTML = `${kind === 'ok' ? '<svg class="tk30" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>' : ''}<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act.label)}</button>` : ''}`;
   if (act) t.querySelector('button').onclick = () => { t.className = ''; act.fn(); };
   if (kind === 'ok') buzz(15); else if (kind === 'err') buzz([30, 60, 30]);
   clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, act ? 6000 : kind === 'err' ? 4500 : 2600);
@@ -66,6 +66,16 @@ export function ask(o) {
       { onClose: () => end(false) }); });
 }
 
+/** figures count up when they change: <b data-cu="key" data-n="123">123</b>; countUp(root) after drawing */
+const CU = {};
+export function countUp(root) {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { root.querySelectorAll('[data-cu]').forEach(e => { CU[e.dataset.cu] = Number(e.dataset.n); }); return; }
+  root.querySelectorAll('[data-cu]').forEach(e => { const k = e.dataset.cu, to = Number(e.dataset.n), from = CU[k]; CU[k] = to;
+    if (from == null || from === to || !isFinite(from) || !isFinite(to)) return;
+    const t0 = performance.now(), d = 650; e.classList.add('cu30');
+    const step = t => { const p = Math.min(1, (t - t0) / d), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); e.textContent = v.toLocaleString('en-IN'); if (p < 1 && e.isConnected) requestAnimationFrame(step); else e.classList.remove('cu30'); };
+    requestAnimationFrame(step); });
+}
 export const sk = (h, w) => `<div class="sk" style="height:${h || 14}px;width:${w || '100%'}"></div>`;
 export function ring(p, size, stroke, col, bg, label) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, p || 0));

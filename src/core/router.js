@@ -44,7 +44,7 @@ export async function render(isBack) {
   const def = VIEWS[c.name];
   if (!def) { v.hidden = true; v.innerHTML = ''; legacyShow(c.name, c.args); return; }
   legacyHide(); v.hidden = false;
-  const keep = c.y || 0, box = document.createElement('div'); box.className = isBack ? 'vw' : 'vw in'; v.replaceChildren(box);
+  const keep = c.y || 0, box = document.createElement('div'); box.className = isBack ? 'vw' : 'vw in'; if (!isBack) setTimeout(() => box.classList.remove('in'), 700); v.replaceChildren(box);
   try { await def.render(box, c.args, { alive: () => my === token && current() === c }); }
   catch (e) { if (my === token) box.innerHTML = `<div class="pg"><div class="cd er">${String(e.message || e)}</div></div>`; }
   if (my === token && (isBack || c.y)) requestAnimationFrame(() => { se().scrollTop = keep; });

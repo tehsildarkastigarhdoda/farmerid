@@ -2,7 +2,7 @@
  * Opens on the last saved figures at once, then each card refreshes on its own with its own Retry.
  */
 import { $, esc, on, N, ist, today, hm, dmy } from '../core/dom.js';
-import { svg, sk, ring } from '../core/ui.js';
+import { svg, sk, ring, countUp } from '../core/ui.js';
 import { api } from '../core/api.js';
 import { kget, kput } from '../core/store.js';
 import { S, me, role, rk, svmOn, mtgWho, certWho, desig, firstName } from '../core/session.js';
@@ -71,7 +71,7 @@ function hero() {
   const I = H.data.ins, D = H.data.day; if (!I) return heroSk('ins');
   const T = totals(I), made = T.claimed + T.part, tdy = D ? (D.totals.made + D.totals.part) : null, pct = T.total ? made / T.total : 0, big = desk();
   return `<div class="cd"><div class="hro">${ring(pct, big ? 132 : 96, big ? 12 : 9, '#15803D', '#E6F4EA', Math.round(pct * 100) + ' percent of buckets claimed')}
-    <div class="nm"><div class="lb">Farmer ID · buckets claimed</div><div class="big">${N(made)}</div><div class="of">of ${N(T.total)}${tdy != null ? `<span class="gain">+${N(tdy)} today</span>` : ''}</div>${D && D.totals.catch ? `<div class="of" style="font-size:12.5px">+${N(D.totals.catch)} older (catch-up from lists not uploaded daily: ${esc((D.villages || []).filter(v => v.catch).map(v => v.name + ' since ' + v.catch_since).join(', '))})</div>` : ''}</div>
+    <div class="nm"><div class="lb">Farmer ID · buckets claimed</div><div class="big" data-cu="hero:made" data-n="${made}">${N(made)}</div><div class="of">of ${N(T.total)}${tdy != null ? `<span class="gain">+${N(tdy)} today</span>` : ''}</div>${D && D.totals.catch ? `<div class="of" style="font-size:12.5px">+${N(D.totals.catch)} older (catch-up from lists not uploaded daily: ${esc((D.villages || []).filter(v => v.catch).map(v => v.name + ' since ' + v.catch_since).join(', '))})</div>` : ''}</div>
     <div class="acts"><button class="btn" data-go="pp19">Upload portal files</button><button class="btn o" data-go="day19">Today's report</button></div></div>
     <div class="minis"><button class="mini" data-go="ins19">${ring(T.total ? T.part / T.total : 0, 30, 4, '#B26B00', '#FFF1DC')}<span><b>${N(T.part)}</b><span>Part-claimed</span></span></button>
       <button class="mini" data-go="ins19">${ring(I.ids && I.ids.made ? I.ids.pending / I.ids.made : 0, 30, 4, '#2F5D9E', '#E8EEF7')}<span><b>${N(I.ids ? I.ids.pending : 0)}</b><span>Approval due</span></span></button>
@@ -142,7 +142,7 @@ function tiles() {
 }
 /* 15.0 split Home: the desk (Daftr, at once) above the Farmer ID figures (Google, fill in after) */
 const isDesk = () => ['teh', 'da', 'nt'].indexOf(rk()) >= 0;
-const dk = (go, label, big, sub, cls, args) => `<button class="dk" data-go="${go}" ${args ? `data-args="${esc(JSON.stringify(args))}"` : ''}><span>${label}</span><b>${big}</b><em class="${cls || ''}">${sub}</em></button>`;
+const dk = (go, label, big, sub, cls, args) => `<button class="dk" data-go="${go}" ${args ? `data-args="${esc(JSON.stringify(args))}"` : ''}><span>${label}</span><b${/^[\d,]+$/.test(big) ? ` data-cu="dk:${go}" data-n="${big.replace(/,/g, '')}"` : ''}>${big}</b><em class="${cls || ''}">${sub}</em></button>`;
 const dkSk = label => `<div class="dk"><span>${label}</span>${sk(28, '40%')}${sk(12, '70%')}</div>`;
 const dkEr = (k, label) => `<button class="dk" data-retry="${k}"><span>${label}</span><b>–</b><em class="r">Couldn't load · tap to retry</em></button>`;
 const days = d => d ? Math.max(0, Math.floor((Date.now() - new Date(String(d).replace(' ', 'T').slice(0, 19) + '+05:30')) / 864e5)) : 0;
@@ -182,6 +182,7 @@ function paint() {
       <div class="upd ${busy ? 'ld' : ''}"><i></i>${H.at ? 'Updated ' + hm(H.at) : 'Loading…'}${busy && H.at ? ' · refreshing' : ''}${!busy ? ' · <button class="lk" id="rf">Refresh</button>' : ''}</div></div>
     <div class="grid">${lay}</div><p class="ft">Daftr ${VERSION}</p></div>`;
   const rf = $('#rf', EL); if (rf) rf.onclick = () => loadAll(true);
+  countUp(EL);
 }
 register('os-home', { title: 'Home',
   async render(el) {

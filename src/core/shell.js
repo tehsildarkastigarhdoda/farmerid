@@ -5,7 +5,7 @@
 import { $, $$, esc, on, initials } from './dom.js';
 import { svg, openSheet, closeSheet } from './ui.js';
 import { S, me, role, rk } from './session.js';
-import { go, reset, back, current, depth, onRender, VIEWS } from './router.js';
+import { go, reset, back, current, depth, onRender, VIEWS, redraw } from './router.js';
 import { legacyEvents, legacyQuiet } from './legacy.js';
 import { onApi } from './api.js';
 import { VERSION } from './config.js';
@@ -53,7 +53,7 @@ export function mountShell() {
   });
   onRender(() => paintChrome());
   onApi('busy', n => $('#nb30').classList.toggle('on', n > 0));
-  netStrip();
+  netStrip(); pullRefresh();
   verCheck(); setInterval(verCheck, 300000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
 }
 export function paintChrome() {
@@ -122,4 +122,20 @@ function netStrip() {
   const off = async () => { clearTimeout(t); let n = 0; try { n = await queued(); } catch (e) {} d.className = 'on'; d.textContent = 'No signal · ' + (n ? n + ' change' + (n > 1 ? 's' : '') + ' saved on this phone' : 'showing saved copies'); };
   const onl = async () => { d.className = 'on ok'; d.textContent = 'Back online'; try { await flush(); } catch (e) {} let n = 0; try { n = await queued(); } catch (e) {} if (!n) d.textContent = 'Back online · sent'; clearTimeout(t); t = setTimeout(() => { d.className = 'ok'; }, 2500); };
   window.addEventListener('offline', off); window.addEventListener('online', onl); if (!navigator.onLine) off();
+}
+/* pull down at the top of a screen to refresh it: the seal turns as you pull */
+function pullRefresh() {
+  const p = document.createElement('div'); p.id = 'pr30'; p.innerHTML = '<i class="seal">D</i>'; document.body.appendChild(p);
+  let y0 = -1, dy = 0, busyP = false;
+  const ok = () => { const c = current(); return c && VIEWS[c.name] && !VIEWS[c.name].form && !document.querySelector('#sh30,.up30') && (document.scrollingElement || document.documentElement).scrollTop <= 0; };
+  window.addEventListener('touchstart', e => { y0 = !busyP && e.touches.length === 1 && ok() ? e.touches[0].clientY : -1; dy = 0; }, { passive: true });
+  window.addEventListener('touchmove', e => { if (y0 < 0) return; dy = Math.max(0, Math.min(110, (e.touches[0].clientY - y0) * 0.5));
+    p.style.transform = `translate(-50%, ${dy - 50}px)`; p.style.opacity = Math.min(1, dy / 50); p.querySelector('i').style.transform = `rotate(${dy * 4}deg)`; p.classList.toggle('go', dy >= 70); }, { passive: true });
+  window.addEventListener('touchend', async () => { if (y0 < 0) return; y0 = -1;
+    if (dy >= 70) { busyP = true; p.classList.add('spin'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) {}
+      const c = current(), def = c && VIEWS[c.name]; if (c) c.args.fresh = 1;
+      try { await (def && def.refresh ? def.refresh() : redraw()); } catch (e) {}
+      setTimeout(() => { p.classList.remove('spin', 'go'); busyP = false; p.style.transform = ''; p.style.opacity = ''; }, 500); }
+    else { p.style.transform = ''; p.style.opacity = ''; }
+    dy = 0; });
 }
