@@ -9,6 +9,7 @@ import { go, reset, back, current, depth, onRender, VIEWS } from './router.js';
 import { legacyEvents, legacyQuiet } from './legacy.js';
 import { onApi } from './api.js';
 import { VERSION } from './config.js';
+import { flush, queued } from './queue.js';
 
 /* the five tabs per role (frozen 27.11) */
 const BARS = {
@@ -39,14 +40,12 @@ let legacyTitle = '', legacyD = 1;
 export function mountShell() {
   if ($('#app30')) return;
   document.body.insertAdjacentHTML('afterbegin', `<div id="nb30"></div>
-    <aside id="sb30" aria-label="Main"><div class="br"><span>T</span>TehsilOS</div><nav class="tb"></nav><nav class="x"></nav><button class="u" id="u30"></button></aside>
-    <header id="hd30"><button id="bk30" aria-label="Back">${svg('back', 22)}</button><b id="tt30">TehsilOS</b><button id="av30" aria-label="Account"></button></header>
-    <div id="up30b" hidden><span>A new version of TehsilOS is ready.</span><button id="up30n">Update now</button></div>
+    <aside id="sb30" aria-label="Main"><div class="br"><i class="seal">D</i><div>Daftr<small id="of30"></small></div></div><nav class="tb"></nav><nav class="x"></nav><button class="u" id="u30"></button></aside>
+    <header id="hd30"><button id="bk30" aria-label="Back">${svg('back', 22)}</button><i class="seal">D</i><b id="tt30">Daftr</b><button id="av30" aria-label="Account"></button></header>
     <main id="v30"></main><nav id="bb30" aria-label="Main"></nav><div id="app30"></div>`);
   $('#bk30').onclick = () => back();
   $('#av30').onclick = $('#u30').onclick = () => accountSheet();
   on(document.body, '[data-tab]', 'click', b => { const n = b.dataset.tab; const c = current(); if (c && c.name === n && depth() === 1) return; reset(n); });
-  $('#up30n').onclick = () => location.reload();
   legacyEvents({
     title: (t, d) => { legacyTitle = t; legacyD = d || 1; paintHeader(); },
     open: (name, args) => go(NATIVE_OF[name] || name, args),
@@ -68,17 +67,18 @@ export function paintChrome() {
   const u = me() || {};
   $('#u30').innerHTML = `<i>${esc(initials(u.name))}</i><span><b>${esc(u.name || '')}</b><small>${esc(u.designation || u.role || '')}</small></span>`;
   $('#av30').textContent = initials(u.name);
+  $('#of30').textContent = S.boot && S.boot.tehsils ? 'Tehsil ' + S.boot.tehsils.map(t => t.name).join(', ') : '';
   paintHeader();
 }
 function paintHeader() {
   const c = current(); if (!c) return; const def = VIEWS[c.name];
   const t = def ? (typeof def.title === 'function' ? def.title(c.args) : def.title) : legacyTitle;
-  $('#tt30').textContent = t || 'TehsilOS';
+  $('#tt30').textContent = t || 'Daftr';
   const canBack = depth() > 1 || (!def && legacyD > 1);
-  $('#bk30').style.visibility = canBack ? 'visible' : 'hidden';
-  document.title = (t ? t + ' · ' : '') + 'TehsilOS';
+  $('#bk30').style.display = canBack ? '' : 'none'; $('#hd30 .seal').style.display = canBack ? 'none' : '';
+  document.title = (t ? t + ' · ' : '') + 'Daftr';
 }
-export function setTitle(t) { $('#tt30').textContent = t; document.title = t + ' · TehsilOS'; }
+export function setTitle(t) { $('#tt30').textContent = t; document.title = t + ' · Daftr'; }
 
 function accountSheet() {
   const u = me() || {};
@@ -88,11 +88,30 @@ function accountSheet() {
       <button class="row" data-g="os-pin"><span>Change my PIN<small>4 digits</small></span>›</button>
       ${u.role === 'ADMIN' ? '<button class="row" data-g="os-signature"><span>My signature<small>For signing letters in the Outbox</small></span>›</button><button class="row" data-g="os-srv"><span>Server update<small>Install the latest server code from here</small></span>›</button>' : ''}
       <button class="row" data-out style="color:#B42318"><span>Log out</span>${svg('out', 18)}</button></div>
-    <p class="mu" style="text-align:center;margin-top:14px;font-size:12px">TehsilOS ${VERSION}</p>`, p => {
+    <p class="mu" style="text-align:center;margin-top:14px;font-size:12px">Daftr ${VERSION}</p>`, p => {
     on(p, '[data-x]', 'click', () => closeSheet());
     on(p, '[data-g]', 'click', b => { closeSheet(true); go(b.dataset.g); });
     on(p, '[data-out]', 'click', () => { closeSheet(true); window.dispatchEvent(new Event('os-logout-ask')); });
   });
 }
 const vnum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (Number(x) || 0), 0);
-async function verCheck() { try { const r = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (r && r.v && vnum(r.v) > vnum(VERSION)) $('#up30b').hidden = false; } catch (e) {} }
+let upShown = false;
+async function verCheck() {
+  if (upShown) return;
+  try { const r = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (r && r.v && vnum(r.v) > vnum(VERSION)) updateCard(r.v); } catch (e) {}
+}
+/* A new version cannot be skipped: a full-screen card, pending work sent first, then one button. */
+async function updateCard(v) {
+  upShown = true; const w = document.createElement('div'); w.className = 'up30'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-modal', 'true');
+  w.innerHTML = `<div class="pn"><span class="seal">D</span><h2>Daftr has been updated</h2><span class="vv">Version ${esc(v)}</span>
+    <p>Please update now to keep working. It takes a few seconds and nothing you saved is lost.</p><div class="st" id="up30s"></div>
+    <button class="btn w" id="up30n" disabled><span class="spin"></span>Saving your work</button></div>`;
+  document.body.appendChild(w); document.body.classList.add('noscroll'); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+  const st = w.querySelector('#up30s'), b = w.querySelector('#up30n');
+  b.onclick = async () => { b.disabled = true; b.innerHTML = '<span class="spin"></span>Updating';
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    location.replace(location.pathname + '?u=' + Date.now() + location.hash); };
+  let n = 0; try { await flush(); n = await queued(); } catch (e) {}
+  st.className = 'st' + (n ? ' r' : ''); st.textContent = n ? n + ' change' + (n > 1 ? 's are' : ' is') + ' still waiting for signal. They stay saved on this phone.' : '';
+  b.disabled = false; b.textContent = 'Update now';
+}

@@ -1,11 +1,11 @@
 {
-  "name": "TehsilOS",
-  "short_name": "TehsilOS",
+  "name": "Daftr",
+  "short_name": "Daftr",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F7F4",
-  "theme_color": "#1F5A3E",
+  "background_color": "#F3F5F8",
+  "theme_color": "#0F2A4A",
   "icons": [
     {
       "src": "icon-192.png",

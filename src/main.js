@@ -31,11 +31,11 @@ async function land() {
   try { const Q = await kget('queue:' + me().user_id); if (Q && Q.length) legacyWarm(); } catch (e) {}
   return reset(rk() === 'ph' ? 'os-aaj' : 'os-home');
 }
-register('os-retry', { title: 'TehsilOS', form: true, render(el, a) {
+register('os-retry', { title: 'Daftr', form: true, render(el, a) {
   const u = me() || {};
   el.innerHTML = `<div class="pg nr" style="max-width:420px;margin:12vh auto 0"><div class="cd" style="text-align:center;padding:28px 22px">
     <span class="av" style="width:56px;height:56px;font-size:20px;margin:0 auto 14px">${esc(initials(u.name))}</span>
-    <h2 style="margin:0 0 6px">Signed in as ${esc(u.name || '')}</h2><p class="sub" style="margin:0 0 18px">${esc(a.msg || 'TehsilOS could not reach the server just now.')} Your work on this phone is safe.</p>
+    <h2 style="margin:0 0 6px">Signed in as ${esc(u.name || '')}</h2><p class="sub" style="margin:0 0 18px">${esc(a.msg || 'Daftr could not reach the server just now.')} Your work on this phone is safe.</p>
     <button class="btn w" id="rt">Try again</button><button class="btn o w" id="lo" style="margin-top:10px">Log in as someone else</button></div></div>`;
   $('#rt', el).onclick = e => busy(e.currentTarget, 'Connecting', async () => { await saveBoot(await api('bootstrap', {}, { timeout: 60000 })); await land(); });
   $('#lo', el).onclick = () => logout(true);

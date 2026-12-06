@@ -1,9 +1,11 @@
-/* TehsilOS look (design brief 27.11.2026): Inter, soft grey ground, white cards, deep green, near-black buttons. */
+/* Daftr look A "Secretariat" (frozen 6.12.2026): ink-navy, saffron seal, Inter with Source Serif 4 headings. */
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../fonts/inter-400.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(../fonts/inter-500.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../fonts/inter-600.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../fonts/inter-700.woff2) format("woff2")}
-:root{--g:#0E5E3B;--gt:#E8F2EC;--ink:#0F1A14;--mu:#5E6B63;--ln:#E6E9E6;--bg:#F6F7F5;--am:#B26B00;--amt:#FFF4E0;--rd:#B42318;--rdt:#FDECEA;--bl:#2F5D9E;--blt:#EAF0F8;--sb:248px}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(../fonts/serif-600.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:700;font-display:swap;src:url(../fonts/serif-700.woff2) format("woff2")}
+:root{--nv:#0F2A4A;--nv2:#183A60;--nvl:#3C5878;--sf:#E9B872;--g:#0F2A4A;--gt:#E7EDF5;--ok:#15803D;--okt:#E6F4EA;--ink:#14202E;--mu:#5B6778;--ln:#DCE2EA;--ln2:#EEF1F5;--bg:#F3F5F8;--am:#B45309;--amt:#FEF3E2;--rd:#B91C1C;--rdt:#FDECEC;--bl:#1D4E89;--blt:#E7EDF5;--sb:248px;--sr:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -54,9 +56,6 @@ body.sh #v30{padding-bottom:96px}
 body:not(.sh) #lg30{top:0;height:100dvh}
 @media (min-width:900px){body.sh #lg30{left:var(--sb);width:calc(100% - var(--sb));top:0;height:100dvh}}
 body.lg #v30{display:none}
-/* update banner */
-#up30b{position:sticky;top:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 16px;background:var(--ink);color:#fff;font-size:13.5px}
-#up30b button{border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:600;padding:6px 14px}
 /* page */
 .pg{width:100%;max-width:1180px;margin:0 auto;padding:16px 16px 24px}
 @media (min-width:1100px){.pg{padding:22px 32px 32px}}
@@ -228,3 +227,61 @@ label.btn{cursor:pointer}
 .own30{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid #F3F4F3;font-size:14px}.own30:first-child{border-top:0}.own30 input{width:20px;height:20px;accent-color:var(--g);flex:none;margin-top:1px}.own30 small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 .pk30{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pk30 button{border-radius:12px;padding:9px 10px;background:#fff;border:1px solid var(--ln);font:400 12.5px/1.35 Inter,sans-serif;color:var(--ink);text-align:left;min-height:52px}
 .pk30 button.c{border-color:#CFE3D7}.pk30 button b{font-weight:700}.pk30 button.on{background:var(--g);border-color:var(--g);color:#fff}
+
+/* ===== Daftr look A (15.0): overrides on the screens above ===== */
+h1.t,.lgh h1,.dn h2,.shd b{font-family:var(--sr);font-weight:600;letter-spacing:-.2px}
+.cd,.tile{border-radius:12px;box-shadow:none}
+.btn{border-radius:10px;background:var(--nv)}.btn.g{background:var(--nv)}.btn.o{border-color:var(--ln)}
+.btn:active,.kp button:active,.tile:active{transform:scale(.98)}
+.btn,.tile,.kp button,.chips button{transition:transform .12s ease,background-color .15s ease}
+.lk{color:var(--nv)}
+.pl.g,.note.g,.gain{background:var(--okt);color:var(--ok)}
+.dot.g,.upd i{border-color:var(--ok);background:var(--ok)}
+.seg button.on.P{background:var(--ok);border-color:var(--ok)}
+.dn .ok{background:var(--okt);color:var(--ok)}.rr .cd30.c{color:var(--ok)}
+.chips button.on,.dots i.f,.kp .ok{background:var(--nv);border-color:var(--nv)}
+.av,.cd.who .av{background:var(--gt);color:var(--nv)}
+.big,.hro2 .big,.pt30 .top b{color:var(--nv)}
+.fld{border-radius:10px}.srch{border-radius:10px}
+#nb30.on::after{background:var(--sf)}
+/* seal */
+.seal{font-style:normal;width:34px;height:34px;border-radius:999px;border:2px solid var(--sf);color:var(--sf);display:inline-flex;align-items:center;justify-content:center;font:700 17px/1 var(--sr);flex:none}
+/* phone header: navy band */
+body.sh #hd30{background:var(--nv);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+#hd30 #bk30{color:#fff}
+#hd30 b{font-family:var(--sr);font-weight:600;font-size:17px;letter-spacing:.1px}
+#hd30 .seal{width:30px;height:30px;font-size:15px;margin-right:4px}
+#hd30 #av30{background:var(--nv2);border-color:var(--nvl);color:#fff}
+/* phone bottom bar */
+body.sh #bb30{border-radius:16px;border-color:var(--ln);box-shadow:0 8px 24px rgba(15,42,74,.10)}
+#bb30 button{color:#6B7686}
+#bb30 button svg{padding:3px 14px;border-radius:999px;box-sizing:content-box;transition:background-color .2s ease}
+#bb30 button.on{color:var(--nv)}#bb30 button.on svg{background:var(--gt)}
+/* desktop sidebar: navy */
+@media (min-width:900px){
+  body.sh #sb30{background:var(--nv);border-right:0;color:#fff}
+  #sb30 .br{color:#fff;font-family:var(--sr);font-weight:700;font-size:19px;letter-spacing:.2px}
+  #sb30 .br small{display:block;font:400 12px Inter,sans-serif;color:#C9D4E3;letter-spacing:0}
+  #sb30 nav.x{border-top-color:#22426A}
+  #sb30 nav button{color:#C9D4E3;position:relative}
+  #sb30 nav button:hover{background:var(--nv2);color:#fff}
+  #sb30 nav button.on{background:var(--nv2);color:#fff}
+  #sb30 nav button.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--sf)}
+  #sb30 .u{background:var(--nv);border-top-color:#22426A;color:#fff}
+  #sb30 .u i{background:var(--nv2);color:#fff;border:1px solid var(--nvl)}
+  #sb30 .u small{color:#C9D4E3}
+}
+/* screen entry */
+#v30>.vw.in{animation:in30 .22s ease-out both}
+@keyframes in30{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#v30>.vw.in,.up30 .pn{animation:none}}
+/* forced update card */
+.up30{position:fixed;inset:0;z-index:300;background:var(--nv);display:flex;align-items:center;justify-content:center;padding:24px}
+.up30 .pn{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:28px 22px 22px;text-align:center;display:flex;flex-direction:column;gap:12px;animation:pop30 .3s cubic-bezier(.2,.9,.3,1.2) both}
+.up30 .seal{width:56px;height:56px;font-size:28px;margin:0 auto;border-width:3px;background:var(--nv)}
+.up30 h2{margin:4px 0 0;font:600 22px/1.25 var(--sr);color:var(--nv)}
+.up30 p{margin:0;color:var(--mu);font-size:14px}
+.up30 .vv{display:inline-block;margin:0 auto;font-size:12px;font-weight:600;color:var(--nv);background:var(--gt);border-radius:999px;padding:4px 12px}
+.up30 .st{font-size:13px;color:var(--mu);min-height:18px}.up30 .st.r{color:var(--rd)}
+@keyframes pop30{from{opacity:0;transform:scale(.94)}}
+.lgb span{background:var(--nv);color:var(--sf);border:2px solid var(--sf);border-radius:999px;font-family:var(--sr)}

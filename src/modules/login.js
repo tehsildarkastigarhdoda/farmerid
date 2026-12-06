@@ -6,7 +6,7 @@ import { kget, kput, kdel } from '../core/store.js';
 import { register } from '../core/router.js';
 import { saveSession } from '../core/session.js';
 
-const brand = `<div class="lgb"><span>T</span><div><b>TehsilOS</b><small>Tehsil Kastigarh</small></div></div>`;
+const brand = `<div class="lgb"><span>D</span><div><b>Daftr</b><small>Tehsil Kastigarh</small></div></div>`;
 const desigOf = u => String(u.label || '').split(' – ')[1] || '';
 const nameOf = u => String(u.label || '').split(' – ')[0];
 const tone = i => [['#E8F2EC', '#0E5E3B'], ['#EAF0F8', '#2F5D9E'], ['#F0EEF7', '#5B4B8A'], ['#FFF4E0', '#8A5300']][i % 4];

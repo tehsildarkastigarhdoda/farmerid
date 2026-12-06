@@ -18,10 +18,10 @@ const PH_MODS = [['Weather', [['os-mr', 'Mausam report', 'Every 2 hours, Nil inc
 register('os-mods', { title: 'All modules', render(el) {
   const teh = role() === 'ADMIN', K = rk(), field = K === 'gq' || K === 'oq';
   if (K === 'ph') { const hp = { m28: !mtgWho(), svm12: !svmOn(), c25: !certWho() };
-    el.innerHTML = `<div class="pg nr st30"><div class="sub">TehsilOS</div><h1 class="t">All modules</h1>${PH_MODS.map(g => { const L = g[1].filter(m => !hp[m[0]]); return L.length ? `<div class="hd2">${g[0]}</div><div class="cd pl0">${L.map(m => `<button class="pr" data-g="${m[0]}"><span class="av" style="background:#E8F2EC;color:#0E5E3B">${svg(m[3], 18)}</span><span class="nm"><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span></button>`).join('')}</div>` : ''; }).join('')}</div>`;
+    el.innerHTML = `<div class="pg nr st30"><div class="sub">Daftr</div><h1 class="t">All modules</h1>${PH_MODS.map(g => { const L = g[1].filter(m => !hp[m[0]]); return L.length ? `<div class="hd2">${g[0]}</div><div class="cd pl0">${L.map(m => `<button class="pr" data-g="${m[0]}"><span class="av" style="background:#E8F2EC;color:#0E5E3B">${svg(m[3], 18)}</span><span class="nm"><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span></button>`).join('')}</div>` : ''; }).join('')}</div>`;
     on(el, '[data-g]', 'click', b => go(b.dataset.g, {})); return; }
   const hide = { camps10: field, ins19: K === 'gq', ppl83: field, 'os-staff': ['ADMIN', 'DA'].indexOf(role()) < 0, svm12: !svmOn(), m28: !mtgWho(), c25: !certWho(), dir14: !teh && K !== 'nt' && K !== 'da', 'os-out': !outWho(), 'os-sit': ['teh', 'da', 'nt'].indexOf(K) < 0, 'os-rel': ['teh', 'da', 'nt'].indexOf(K) < 0 };
-  el.innerHTML = `<div class="pg nr st30"><div class="sub">TehsilOS</div><h1 class="t">All modules</h1>
+  el.innerHTML = `<div class="pg nr st30"><div class="sub">Daftr</div><h1 class="t">All modules</h1>
     ${MODS.map(g => { const L = g[1].filter(m => m[0] ? !hide[m[0]] : teh); if (!L.length) return '';
       return `<div class="hd2">${g[0]}</div><div class="cd pl0">${L.map(m => `<button class="pr${m[0] ? '' : ' off'}" ${m[0] ? `data-g="${m[0]}"` : 'disabled'}><span class="av" style="background:#E8F2EC;color:#0E5E3B">${svg(m[3], 18)}</span><span class="nm"><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span>${m[0] ? '' : pill('Soon', '')}</button>`).join('')}</div>`; }).join('')}
     ${teh ? '<p class="ft">Only you see the modules marked Soon.</p>' : ''}</div>`;

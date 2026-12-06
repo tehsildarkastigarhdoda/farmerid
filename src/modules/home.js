@@ -149,7 +149,7 @@ function paint() {
   EL.innerHTML = `<div class="pg hm"><div class="top"><div><div class="sub">Tehsil Kastigarh · ${t.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</div>
       <h1 class="t">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${firstName() ? ', ' + esc(firstName()) : ''}</h1>${K !== 'teh' ? `<div class="sub" style="margin-top:2px">${esc(desig())}${K === 'nt' ? ' · whole tehsil' : ''}</div>` : ''}</div>
       <div class="upd ${busy ? 'ld' : ''}"><i></i>${H.at ? 'Updated ' + hm(H.at) : 'Loading…'}${busy && H.at ? ' · refreshing' : ''}${!busy ? ' · <button class="lk" id="rf">Refresh</button>' : ''}</div></div>
-    <div class="grid">${lay}</div><p class="ft">TehsilOS ${VERSION}</p></div>`;
+    <div class="grid">${lay}</div><p class="ft">Daftr ${VERSION}</p></div>`;
   const rf = $('#rf', EL); if (rf) rf.onclick = () => loadAll(true);
 }
 register('os-home', { title: 'Home',
