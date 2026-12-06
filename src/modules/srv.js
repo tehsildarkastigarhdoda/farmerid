@@ -47,7 +47,11 @@ register('os-srv', { title: 'Server update', form: true, async render(el, a, ctx
     CP.on = false; const b = document.querySelector('#cp'); if (b) { b.disabled = false; b.textContent = CP.done.size ? `Continue copy (${CP.done.size} tables done)` : 'Copy now'; }
   };
   sw40(el.querySelector('#sw40'));
-  const up = el.querySelector('#up'); if (up) up.onclick = () => busy(up, 'Updating… about 30 s', async () => { const r = await api('srvUpd24', { apply: 1 }, { timeout: 120000 }); toast('Server updated to ' + r.latest); setTimeout(redraw, 1500); });
+  const up = el.querySelector('#up'); if (up) up.onclick = () => busy(up, 'Updating… about 30 s', async () => { const r = await api('srvUpd24', { apply: 1 }, { timeout: 120000 }); toast('Server updated to ' + r.latest + '. Google takes up to a minute to switch.');
+    // Google serves the old version for a short while after a redeploy: wait until it answers with the new one
+    up.textContent = 'Switching to ' + r.latest + '…';
+    for (let i = 0; i < 12; i++) { await new Promise(z => setTimeout(z, 5000)); try { const n = await api('srvUpd24', {}, { timeout: 30000 }); if (n.current === r.latest) break; } catch (e) {} }
+    redraw(); });
 } });
 
 /* Switch-over (frozen 05.12.2026, option A): pair the servers once, then switch in one go:
