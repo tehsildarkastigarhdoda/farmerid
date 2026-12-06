@@ -67,7 +67,7 @@ async function sw40(box) {
   box.innerHTML = `<b>Daftr: switch-over</b>
     <p class="hint">Servers paired: <b>${st.paired ? 'yes' : 'no'}</b> · Daftr live: <b>${live ? 'yes' : 'no'}</b> · Google reading Daftr: <b>${st.on ? 'yes' : 'no'}</b>${st.paused ? ' · <b>saving paused</b>' : ''}</p>
     <button class="btn w" id="pr">${st.paired ? 'Pair again' : 'Pair servers'}</button>
-    ${on ? '<button class="btn w" id="sb" style="margin-top:8px">Switch back to Google only</button>' : `<button class="btn btn-primary w" id="sg" style="margin-top:8px"${st.paired ? '' : ' disabled'}>Switch to Daftr now</button>`}
+    ${on ? '<button class="btn w" id="mr" style="margin-top:8px">Copy records into the Google Sheet now</button><button class="btn w" id="sb" style="margin-top:8px">Switch back to Google only</button>' : `<button class="btn btn-primary w" id="sg" style="margin-top:8px"${st.paired ? '' : ' disabled'}>Switch to Daftr now</button>`}
     <div id="swo" class="hint" style="white-space:pre-line;margin-top:8px"></div>
     <p class="hint">Switch at a quiet time: saving pauses for 5 to 10 minutes while records are copied. Farmer ID's big data stays on Google.</p>`;
   const say = t => { const o = box.querySelector('#swo'); if (o) o.textContent = t; };
@@ -92,6 +92,8 @@ async function sw40(box) {
       sg.disabled = false; sg.textContent = 'Switch to Daftr now';
     }
   };
+  const mr = box.querySelector('#mr');
+  if (mr) mr.onclick = () => busy(mr, 'Copying into the Sheet…', async () => { const r = await api('mirror40Run', {}, { timeout: 330000 }); say(`Sheet updated: ${r.tabs} tabs now show Daftr's records (read-only copy; it also refreshes every night).`); });
   const sb = box.querySelector('#sb'); let armed2 = 0;
   if (sb) sb.onclick = async () => {
     if (Date.now() - armed2 > 6000) { armed2 = Date.now(); sb.textContent = 'Tap again: records saved since the switch stay in Daftr only'; return; }
