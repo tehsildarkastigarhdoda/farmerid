@@ -1,6 +1,6 @@
 /* Staff & logins (frozen mockups U1–U4, 28.11.2026): list · person · PIN reset done · add a person. */
 import { $, esc, on, initials, ago, N } from '../core/dom.js';
-import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
+import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet, ask } from '../core/ui.js';
 import { api } from '../core/api.js';
 import { recall, keep, stamp, staleMark } from '../core/keep.js';
 import { me, role } from '../core/session.js';
@@ -95,10 +95,10 @@ register('os-person', { title: a => a.id ? 'Person' : 'Add a person', form: true
     if (!u) wa(`Namaste ${r.user.name} ji. You are added to TehsilOS, Tehsil Kastigarh.\nOpen: https://tehsildarkastigarhdoda.github.io/farmerid/app.html\nLog in with your first name and PIN 1234, then set your own 4-digit PIN.`);
     back();
   });
-  on(el, '[data-act]', 'click', b => { const k = b.dataset.act;
-    if (k === 'reset') { if (!confirm(`Reset ${u.name}'s PIN to 1234? He will be logged out on every phone.`)) return; busy(b, 'Resetting', async () => { const r = await api('resetPin', { user_id: u.user_id }, { write: 1 }); await load(true); resetDone(r); }); }
-    if (k === 'out') { if (!confirm(`Log ${u.name} out of every phone and computer?`)) return; busy(b, 'Logging out', async () => { const r = await api('logoutAll30', { user_id: u.user_id }, { write: 1 }); await load(true); toast(r.n ? 'Logged out of ' + r.n : 'No live login'); }); }
-    if (k === 'del') { if (!confirm(`Delete ${u.name}? He can no longer log in. His past work stays in the records.`)) return; busy(b, 'Deleting', async () => { await api('deleteUser', { user_id: u.user_id }, { write: 1 }); await load(true); toast('Deleted'); back(); }); } });
+  on(el, '[data-act]', 'click', async b => { const k = b.dataset.act;
+    if (k === 'reset') { if (!await ask({ title: `Reset ${u.name}'s PIN?`, text: 'The PIN goes back to 1234 and he is logged out on every phone. He sets his own PIN at the next log-in.', ok: 'Reset PIN' })) return; busy(b, 'Resetting', async () => { const r = await api('resetPin', { user_id: u.user_id }, { write: 1 }); await load(true); resetDone(r); }); }
+    if (k === 'out') { if (!await ask({ title: `Log ${u.name} out everywhere?`, text: 'He is logged out of every phone and computer and must log in again.', ok: 'Log out everywhere' })) return; busy(b, 'Logging out', async () => { const r = await api('logoutAll30', { user_id: u.user_id }, { write: 1 }); await load(true); toast(r.n ? 'Logged out of ' + r.n : 'No live login'); }); }
+    if (k === 'del') { if (!await ask({ title: `Delete ${u.name}?`, text: 'He can no longer log in. His past work stays in the records.', ok: 'Delete', danger: 1 })) return; busy(b, 'Deleting', async () => { await api('deleteUser', { user_id: u.user_id }, { write: 1 }); await load(true); toast('Deleted'); back(); }); } });
 } });
 
 register('os-pin', { title: 'Change my PIN', form: true, render(el, a) {

@@ -21,33 +21,50 @@ export const ICON = {
 };
 export const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k] || ICON.more}"/></svg>`;
 
-export function toast(msg, kind) {
+/** short vibration: on save and sign; a double one on errors */
+export const buzz = p => { try { navigator.vibrate && navigator.vibrate(p || 15); } catch (e) {} };
+/** toast(message, 'ok'|'err'|'info', { label: 'Undo', fn }) – navy bar at the bottom; red for errors; one action button */
+export function toast(msg, kind, act) {
   let t = $('#t30'); if (!t) { t = document.createElement('div'); t.id = 't30'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-  t.className = 'on ' + (kind || 'ok'); t.textContent = msg; clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, kind === 'err' ? 4500 : 2600);
+  kind = kind || 'ok'; t.className = 'on ' + kind + (act ? ' act' : '');
+  t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button type="button">${esc(act.label)}</button>` : ''}`;
+  if (act) t.querySelector('button').onclick = () => { t.className = ''; act.fn(); };
+  if (kind === 'ok') buzz(15); else if (kind === 'err') buzz([30, 60, 30]);
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, act ? 6000 : kind === 'err' ? 4500 : 2600);
 }
-export const fail = m => toast(m, 'err');
+export const fail = (m, retry) => toast(m, 'err', retry ? { label: 'Retry', fn: retry } : null);
+const netty = m => /server|signal|internet|busy|slow|reach|connection/i.test(String(m || ''));
 
 /** busy(button, 'Saving', async () => …) – shows a spinner, reports errors, never double-runs */
 export async function busy(el, text, fn) {
   if (!el || el.dataset.busy) return; const was = el.innerHTML; el.dataset.busy = '1'; el.disabled = true; el.innerHTML = `<span class="spin"></span>${esc(text)}`;
-  try { return await fn(); } catch (e) { fail(e.message); } finally { delete el.dataset.busy; el.disabled = false; if (el.isConnected) el.innerHTML = was; }
+  const slow = setTimeout(() => { if (el.isConnected && el.dataset.busy) el.innerHTML = `<span class="spin"></span>Still working, network is slow`; }, 3000);
+  try { return await fn(); } catch (e) { fail(e.message, netty(e.message) && el.isConnected ? () => busy(el, text, fn) : null); } finally { clearTimeout(slow); delete el.dataset.busy; el.disabled = false; if (el.isConnected) el.innerHTML = was; }
 }
 
 /* bottom sheet (phone) / dialog (desktop) */
-let SH = null;
+let SH = null, SHC = null;
 export function openSheet(html, mount, opt) {
   closeSheet(true);
   const w = document.createElement('div'); w.id = 'sh30'; w.innerHTML = `<div class="bd"></div><div class="pn${opt && opt.wide ? ' wd' : ''}" role="dialog" aria-modal="true">${html}</div>`;
-  document.body.appendChild(w); document.body.classList.add('noscroll'); SH = w;
+  document.body.appendChild(w); document.body.classList.add('noscroll'); SH = w; SHC = opt && opt.onClose || null;
   w.querySelector('.bd').onclick = () => closeSheet();
   history.pushState({ sh30: 1 }, '');
   if (mount) mount(w.querySelector('.pn'));
   const f = w.querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 60);
   return w.querySelector('.pn');
 }
-export function closeSheet(silent) { if (!SH) return; SH.remove(); SH = null; document.body.classList.remove('noscroll'); if (!silent && history.state && history.state.sh30) history.back(); }
+const shGone = () => { const f = SHC; SHC = null; if (f) try { f(); } catch (e) {} };
+export function closeSheet(silent) { if (!SH) return; SH.remove(); SH = null; document.body.classList.remove('noscroll'); shGone(); if (!silent && history.state && history.state.sh30) history.back(); }
 export const sheetOpen = () => !!SH;
-window.addEventListener('popstate', () => { if (SH) { SH.remove(); SH = null; document.body.classList.remove('noscroll'); } });
+window.addEventListener('popstate', () => { if (SH) { SH.remove(); SH = null; document.body.classList.remove('noscroll'); shGone(); } });
+/** ask({ title, text, ok, danger }) – a bottom sheet in place of the browser's confirm(); resolves true or false */
+export function ask(o) {
+  return new Promise(res => { let done = false; const end = v => { if (done) return; done = true; res(v); };
+    openSheet(`<div class="ask30"><b>${esc(o.title)}</b>${o.text ? `<p>${esc(o.text)}</p>` : ''}<div class="r2"><button class="btn o" data-n>${esc(o.no || 'Not now')}</button><button class="btn${o.danger ? ' dg' : ''}" data-y>${esc(o.ok || 'Yes')}</button></div></div>`,
+      p => { p.querySelector('[data-n]').onclick = () => { end(false); closeSheet(); }; p.querySelector('[data-y]').onclick = () => { end(true); closeSheet(); }; },
+      { onClose: () => end(false) }); });
+}
 
 export const sk = (h, w) => `<div class="sk" style="height:${h || 14}px;width:${w || '100%'}"></div>`;
 export function ring(p, size, stroke, col, bg, label) {

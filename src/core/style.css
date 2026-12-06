@@ -299,3 +299,15 @@ body.sh #bb30{border-radius:16px;border-color:var(--ln);box-shadow:0 8px 24px rg
 .qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--nv);font:500 12px Inter,sans-serif;transition:transform .12s ease}
 .qa button:active{transform:scale(.97)}.qa button span{color:var(--ink);text-align:center;line-height:1.25}
+/* toasts: navy, red for errors, one action (Undo / Retry) */
+#t30{background:var(--nv);border-radius:10px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(15,42,74,.25);width:calc(100vw - 32px);max-width:440px}
+#t30.err{background:var(--rd)}#t30.act{pointer-events:auto}
+#t30 span{flex:1}#t30 button{border:0;background:none;color:var(--sf);font:700 13.5px Inter,sans-serif;padding:4px 0;flex:none}
+#t30.err button{color:#fff;text-decoration:underline}
+/* confirm sheet */
+.ask30{display:flex;flex-direction:column;gap:10px;padding:4px 2px}.ask30 b{font:600 19px/1.3 var(--sr);color:var(--nv)}.ask30 p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.5}
+.ask30 .r2{margin-top:8px}.ask30 .r2 .btn{flex:1}
+.btn.dg{background:var(--rd)}
+/* offline strip */
+#nw30{position:fixed;left:0;right:0;top:0;z-index:96;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 6px;text-align:center;font-size:13px;font-weight:600;background:var(--am);color:#fff;transform:translateY(-100%);transition:transform .25s ease}
+#nw30.on{transform:none}#nw30.ok{background:var(--ok)}

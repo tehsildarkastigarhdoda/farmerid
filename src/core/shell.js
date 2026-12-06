@@ -53,6 +53,7 @@ export function mountShell() {
   });
   onRender(() => paintChrome());
   onApi('busy', n => $('#nb30').classList.toggle('on', n > 0));
+  netStrip();
   verCheck(); setInterval(verCheck, 300000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
 }
 export function paintChrome() {
@@ -114,4 +115,11 @@ async function updateCard(v) {
   let n = 0; try { await flush(); n = await queued(); } catch (e) {}
   st.className = 'st' + (n ? ' r' : ''); st.textContent = n ? n + ' change' + (n > 1 ? 's are' : ' is') + ' still waiting for signal. They stay saved on this phone.' : '';
   b.disabled = false; b.textContent = 'Update now';
+}
+/* amber strip while offline; "Back online" in green for a moment when signal returns */
+function netStrip() {
+  const d = document.createElement('div'); d.id = 'nw30'; d.setAttribute('role', 'status'); document.body.appendChild(d); let t = 0;
+  const off = async () => { clearTimeout(t); let n = 0; try { n = await queued(); } catch (e) {} d.className = 'on'; d.textContent = 'No signal · ' + (n ? n + ' change' + (n > 1 ? 's' : '') + ' saved on this phone' : 'showing saved copies'); };
+  const onl = async () => { d.className = 'on ok'; d.textContent = 'Back online'; try { await flush(); } catch (e) {} let n = 0; try { n = await queued(); } catch (e) {} if (!n) d.textContent = 'Back online · sent'; clearTimeout(t); t = setTimeout(() => { d.className = 'ok'; }, 2500); };
+  window.addEventListener('offline', off); window.addEventListener('online', onl); if (!navigator.onLine) off();
 }

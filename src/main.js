@@ -7,7 +7,7 @@ import { api, onApi, loadRoutes } from './core/api.js';
 import { reset, current, register } from './core/router.js';
 import { mountShell, paintChrome } from './core/shell.js';
 import { legacyReset, legacyWarm } from './core/legacy.js';
-import { busy, toast } from './core/ui.js';
+import { busy, toast, ask } from './core/ui.js';
 import './core/refresh.js';
 import './modules/login.js';
 import './modules/home.js';
@@ -43,7 +43,7 @@ register('os-retry', { title: 'Daftr', form: true, render(el, a) {
 async function logout(skipAsk) {
   if (!skipAsk) {
     let n = 0; try { n = ((await kget('queue:' + me().user_id)) || []).length + ((await kget('oq30:' + me().user_id)) || []).length; } catch (e) {}
-    if (!confirm(n ? `${n} changes are not uploaded yet. They stay on this phone and upload after you log in again.\n\nLog out anyway?` : 'Log out of Daftr on this phone?')) return;
+    if (!await ask({ title: 'Log out of Daftr?', text: n ? `${n} changes are not uploaded yet. They stay on this phone and upload after you log in again.` : 'You will need your PIN to log in again on this phone.', ok: 'Log out', danger: !!n })) return;
   }
   try { if (navigator.onLine) await api('logout', {}, { timeout: 15000 }); } catch (e) {}
   await clearSession(); legacyReset(); reset('os-login'); paintChrome();

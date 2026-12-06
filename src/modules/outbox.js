@@ -1,6 +1,6 @@
 /* Outbox, dispatch numbers and the Tehsildar's signature (frozen mockups O1–O7, 28.11.2026). */
 import { $, $$, esc, on, dmy, hm } from '../core/dom.js';
-import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
+import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet, ask } from '../core/ui.js';
 import { api } from '../core/api.js';
 import { kget, kput, kdel } from '../core/store.js';
 import { recall, keep, stamp, staleMark } from '../core/keep.js';
@@ -166,7 +166,7 @@ register('os-out-new', { title: a => a.id ? 'Letter' : 'New letter', form: true,
     await kdel(key); dropList(); toast(row && row.status === 'SIGN' ? 'Saved' : 'Sent for signature');
     if (teh) return go('os-sign', { id: r.row.out_id }, { replace: true }); back();
   }));
-  on(el, '#del', 'click', b => { if (!confirm('Cancel this letter? It will not be signed.')) return; busy(b, 'Cancelling', async () => { await api('out30Cancel', { out_id: outId, note: 'Withdrawn' }, { write: 1 }); await kdel(key); dropList(); toast('Cancelled'); back(); }); });
+  on(el, '#del', 'click', async b => { if (!await ask({ title: 'Cancel this letter?', text: 'It will not be signed or sent. The draft stays in the register as cancelled.', ok: 'Cancel letter', no: 'Keep it', danger: 1 })) return; busy(b, 'Cancelling', async () => { await api('out30Cancel', { out_id: outId, note: 'Withdrawn' }, { write: 1 }); await kdel(key); dropList(); toast('Cancelled'); back(); }); });
 } });
 
 /* ---------- O3 · to sign (Tehsildar) ---------- */
