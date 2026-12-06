@@ -43,7 +43,7 @@ register('os-retry', { title: 'Daftr', form: true, render(el, a) {
 async function logout(skipAsk) {
   if (!skipAsk) {
     let n = 0; try { n = ((await kget('queue:' + me().user_id)) || []).length + ((await kget('oq30:' + me().user_id)) || []).length; } catch (e) {}
-    if (!confirm(n ? `${n} changes are not uploaded yet. They stay on this phone and upload after you log in again.\n\nLog out anyway?` : 'Log out of TehsilOS on this phone?')) return;
+    if (!confirm(n ? `${n} changes are not uploaded yet. They stay on this phone and upload after you log in again.\n\nLog out anyway?` : 'Log out of Daftr on this phone?')) return;
   }
   try { if (navigator.onLine) await api('logout', {}, { timeout: 15000 }); } catch (e) {}
   await clearSession(); legacyReset(); reset('os-login'); paintChrome();

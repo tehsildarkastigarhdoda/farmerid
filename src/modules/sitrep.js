@@ -2,6 +2,7 @@
 import { $, $$, esc, on, N, dmy, today } from '../core/dom.js';
 import { toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
 import { api } from '../core/api.js';
+import { recall, keep, stamp, staleMark } from '../core/keep.js';
 import { enqueue, queued, onQueue } from '../core/queue.js';
 import { me, role } from '../core/session.js';
 import { register, go, back, redraw } from '../core/router.js';
@@ -34,7 +35,7 @@ export function pickPhoto(label, cb, opt) { const i = document.createElement('in
   i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; try { cb(opt && opt.raw ? f : await geoShot(f, label)); } catch (e) { fail(e.message); } }; i.click(); }
 
 /* ---------- P1 · Mausam report (Patwari) ---------- */
-let ME = null;
+let ME = null, MET = 0, MEB = false;
 register('os-mr', { title: 'Mausam report', async render(el, a, ctx) {
   let ph = a.ph || '', pend = await queued();
   const draw = () => { if (!ctx.alive()) return; const D = ME;
@@ -42,7 +43,7 @@ register('os-mr', { title: 'Mausam report', async render(el, a, ctx) {
     if (!D.phs.length) { el.innerHTML = `<div class="pg nr"><div class="cd er">No halqa is linked to your login. Ask the office.</div></div>`; return; }
     if (!ph || !D.phs.some(p => p.ph_id === ph)) ph = D.phs[0].ph_id; const P = D.phs.find(p => p.ph_id === ph);
     const left = Math.round((new Date(D.cut.replace(' ', 'T') + ':00+05:30') - Date.now()) / 60000), mine = x => x.ph_id === ph;
-    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">${esc(P.name)}${D.event ? ' · ' + esc(D.event) : ''}</div><h1 class="t">Next report ${hm12(D.next.slice(11))}</h1>
+    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">${esc(P.name)}${D.event ? ' · ' + esc(D.event) : ''}</div><h1 class="t">Next report ${hm12(D.next.slice(11))}</h1>${stamp(MET, MEB)}
       <div class="sub" style="color:var(--am);font-weight:600;font-size:14px;margin-top:4px">Your entry closes at ${hm12(D.cut.slice(11))}${left > 0 ? ' · ' + left + ' min left' : ''}</div></div>
       ${D.phs.length > 1 ? `<div class="chips">${D.phs.map(p => `<button class="${p.ph_id === ph ? 'on' : ''}" data-ph="${esc(p.ph_id)}">${esc(p.name)}</button>`).join('')}</div>` : ''}
       ${pend ? `<div class="note a">${pend} entr${pend > 1 ? 'ies' : 'y'} saved on this phone, waiting for signal. Phone mein save hai, signal aate hi chala jayega.</div>` : ''}
@@ -53,7 +54,8 @@ register('os-mr', { title: 'Mausam report', async render(el, a, ctx) {
       <div class="cd pl0">${D.open.filter(mine).map(o => `<div class="pr"><span class="nm"><b>${esc(o.line)}</b><small>${esc(at12(o.at))} · ${dmy(o.at.slice(0, 10)).slice(0, 5)}</small></span><button class="btn s o" data-rest="${esc(o.eid)}">Restored</button></div>`).join('') || '<div class="pr"><span class="nm"><small>Nothing open.</small></span></div>'}</div>
       <div class="hd2">Today</div>
       <div class="cd pl0">${D.today.filter(mine).map(o => `<div class="pr"><span class="nm"><b>${esc(o.line)}</b><small>${esc(at12(o.at))}${o.case_no ? ' · case ' + esc(o.case_no) : ''} · for the ${hm12(o.report_at.slice(11))} report</small></span></div>`).join('') || '<div class="pr"><span class="nm"><small>No entry yet today.</small></span></div>'}</div></div>`; };
-  const load = async () => { try { ME = await api('sit36Me', {}); } catch (e) { if (!ME) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } } draw(); };
+  const load = async () => { MEB = true; try { ME = keep('sit36Me', await api('sit36Me', {})); MET = Date.now(); } catch (e) { MEB = false; staleMark(el, false); if (!ME) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } fail(e.message); } MEB = false; staleMark(el, false); draw(); };
+  if (!ME) { const r = await recall('sit36Me'); if (r) { ME = r.d; MET = r.t; } } staleMark(el, !!ME); MEB = true;
   draw(); load(); onQueue(n => { pend = n; draw(); });
   on(el, '[data-ph]', 'click', b => { ph = b.dataset.ph; draw(); });
   on(el, '[data-add]', 'click', () => go('os-mr-add', { ph }));
@@ -119,13 +121,13 @@ register('os-mr-add', { title: 'Add an entry', async render(el, a, ctx) {
 
 /* ---------- J1 / T1 · the SITREP board (office) ---------- */
 register('os-sit', { title: 'SITREP', async render(el, a, ctx) {
-  let D = null, R = a.r || '';
+  let D = null, R = a.r || '', UT = 0, BZ = true;
   const draw = () => { if (!ctx.alive()) return;
     if (!D) { el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">Weather SITREP</div><h1 class="t">SITREP</h1></div><div class="cd">${sk(90)}</div></div>`; return; }
     const L = D.live, rep = D.rep, st = rep ? rep.status : 'NOT PREPARED', S = rep && rep.snap && rep.snap.cols && ['SUBMITTED', 'APPROVED', 'SHARED'].indexOf(st) >= 0 ? rep.snap : L, rel = (rep && rep.relief) || {};
     const lock = ['APPROVED', 'SHARED'].indexOf(st) >= 0, cut = L.P.cut, T = S.totals || L.totals, past = D.now.slice(0, 16) >= cut;
     const cnt = k => { const v = S.cols[k]; return v === 'Nil' ? 0 : Number(String(v).split(':')[0]) || 0; };
-    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">${esc(D.event || 'Weather SITREP')} · ${dmy(D.R.slice(0, 10))}</div><h1 class="t">SITREP ${hm12(D.R.slice(11))}</h1>
+    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">${esc(D.event || 'Weather SITREP')} · ${dmy(D.R.slice(0, 10))}</div><h1 class="t">SITREP ${hm12(D.R.slice(11))}</h1>${stamp(UT, BZ)}
       <div class="sub" style="margin-top:4px">Period ${hm12(L.P.from.slice(11))}${L.P.from.slice(0, 10) !== D.R.slice(0, 10) ? ' (previous day)' : ''} to ${hm12(D.R.slice(11))} · Patwari entries close ${hm12(cut.slice(11))}</div></div>
       <div class="chips">${[D.R, D.next].filter(Boolean).concat(D.recent.map(x => x.report_at)).filter((x, i, A) => A.indexOf(x) === i).sort().reverse().slice(0, 6).map(x => `<button class="${x === D.R ? 'on' : ''}" data-r="${esc(x)}">${dmy(x.slice(0, 10)).slice(0, 5)} ${hm12(x.slice(11))}</button>`).join('')}</div>
       <div class="note ${st === 'RETURNED' ? 'r' : st === 'SUBMITTED' ? 'a' : st === 'APPROVED' || st === 'SHARED' ? 'g' : ''}"><b>${{ 'NOT PREPARED': 'Not prepared yet', SUBMITTED: 'Prepared · waiting for the Tehsildar', APPROVED: 'Approved · share with DEOC', SHARED: 'Shared', RETURNED: 'Returned by the Tehsildar' }[st] || st}</b>${rep && rep.prep_by ? ` · ${esc(rep.prep_by)} ${at12(rep.prep_at)}` : ''}${rep && rep.appr_at ? ` · approved ${at12(rep.appr_at)}` : ''}${rep && rep.shared_at ? ` · shared ${at12(rep.shared_at)}` : ''}${st === 'RETURNED' && rep.note ? '<br>' + esc(rep.note) : ''}</div>
@@ -142,7 +144,8 @@ register('os-sit', { title: 'SITREP', async render(el, a, ctx) {
       ${D.can.prep ? `<details class="cd"><summary style="font-weight:600">Event name and report times</summary><div class="st30" style="margin-top:10px"><label class="fld"><span>Event (e.g. Snowfall 04–06 Dec 2026)</span><input id="ev" value="${esc(D.event)}"></label>
         ${D.can.appr ? `<label class="fld"><span>Report times (24 h, comma)</span><input id="tm" value="${esc(D.times.join(', '))}"></label><label class="fld"><span>Signed by (name)</span><input id="sn" value="${esc(D.sign.name)}"></label><label class="fld"><span>Designation</span><input id="sd" value="${esc(D.sign.desig)}"></label><label class="fld"><span>Phone on the report</span><input id="sp" value="${esc(D.sign.phone)}"></label>` : ''}
         <button class="btn o w" id="evs">Save</button></div></details>` : ''}</div>`; };
-  const load = async () => { try { D = await api('sit36Board', { report_at: R }); R = D.R; } catch (e) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } draw(); };
+  const load = async () => { BZ = true; const cur = !R; try { D = await api('sit36Board', { report_at: R }); if (cur) keep('sit36Board', D); UT = Date.now(); R = D.R; } catch (e) { BZ = false; staleMark(el, false); if (!D) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } fail(e.message); } BZ = false; staleMark(el, false); draw(); };
+  if (!R) { const r = await recall('sit36Board'); if (r) { D = r.d; UT = r.t; staleMark(el, true); } }
   draw(); load();
   const relief = () => ({ dist: $('#rl_dist', el).value, sdrf: $('#rl_sdrf', el).value, other: $('#rl_other', el).value, dev: $('#rl_dev', el).value });
   on(el, '[data-r]', 'click', b => { R = b.dataset.r; D = null; draw(); load(); });

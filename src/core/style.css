@@ -285,3 +285,5 @@ body.sh #bb30{border-radius:16px;border-color:var(--ln);box-shadow:0 8px 24px rg
 .up30 .st{font-size:13px;color:var(--mu);min-height:18px}.up30 .st.r{color:var(--rd)}
 @keyframes pop30{from{opacity:0;transform:scale(.94)}}
 .lgb span{background:var(--nv);color:var(--sf);border:2px solid var(--sf);border-radius:999px;font-family:var(--sr)}
+/* instant screens: a saved copy shows at once; its buttons wait for the fresh one */
+.st0 .btn,.st0 .chips button{pointer-events:none;opacity:.55}

@@ -2,6 +2,7 @@
 import { $, $$, esc, on, N, dmy, today } from '../core/dom.js';
 import { toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
 import { api } from '../core/api.js';
+import { recall, keep, stamp, staleMark } from '../core/keep.js';
 import { role } from '../core/session.js';
 import { register, go, redraw } from '../core/router.js';
 import { pickPhoto, sdrfTag, LOSSG } from './sitrep.js';
@@ -18,14 +19,14 @@ export const aadhaarOk = a => { a = String(a || '').replace(/\s/g, ''); if (!/^[
 
 /* ---------- C1 · the register ---------- */
 register('os-rel', { title: 'Relief cases', async render(el, a, ctx) {
-  let D = null, f = a.f || 'all';
+  let D = null, T = 0, BZ = true, f = a.f || 'all';
   const FL = [['all', 'All'], ['miss', 'Particulars missing'], ['await', 'Awaiting documents'], ['ready', 'Ready to send'], ['sent', 'Sent'], ['done', 'Sanctioned / paid']];
   const pass = (c) => f === 'all' ? ['CLOSED'].indexOf(c.status) < 0 : f === 'miss' ? c.status === 'REPORTED' : f === 'await' ? c.docs.awaited.length > 0 && ['REPORTED', 'COMPLETE'].indexOf(c.status) >= 0
     : f === 'ready' ? c.status === 'COMPLETE' && !c.docs.missing.length : f === 'sent' ? c.status === 'SENT' : ['SANCTIONED', 'PAID', 'CLOSED'].indexOf(c.status) >= 0;
   const draw = () => { if (!ctx.alive()) return;
     if (!D) { el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">Relief cases</div><h1 class="t">Damage register</h1></div><div class="cd">${sk(120)}</div></div>`; return; }
     const R = D.rows.filter(pass), n = k => D.rows.filter(c => { const o = f; f = k; const r = pass(c); f = o; return r; }).length;
-    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">Relief cases · every damage reported by a Patwari opens one</div><h1 class="t">Damage register</h1></div>
+    el.innerHTML = `<div class="pg nr st30"><div class="hd0"><div class="sub">Relief cases · every damage reported by a Patwari opens one</div><h1 class="t">Damage register</h1>${stamp(T, BZ)}</div>
       <div class="chips">${FL.map(x => `<button class="${f === x[0] ? 'on' : ''}" data-f="${x[0]}">${x[1]} ${n(x[0])}</button>`).join('')}</div>
       <div class="cd pl0">${R.map(c => `<button class="pr" data-c="${esc(c.case_no)}" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.case_no)} · ${esc(c.name || '(no name)')}</b>${stPill(c.status)}</div>
         <small style="display:block;margin-top:2px">${esc(c.village)} · ${esc(c.types.map(t => TYPES[t] || t).join(', ') || '–')} · ${dmy(String(c.incident_at).slice(0, 10)).slice(0, 5)} · ${ago(c.incident_at)}</small>
@@ -34,7 +35,8 @@ register('os-rel', { title: 'Relief cases', async render(el, a, ctx) {
         ${c.dup ? `<small style="display:block;color:var(--rd);font-weight:600">Possible duplicate: ${esc(c.dup)}</small>` : ''}</button>`).join('') || '<div class="pr"><span class="nm"><small>No cases here.</small></span></div>'}</div>
       ${D.office ? `<div class="hd2">Lists for the DC office</div><div class="cd st30"><button class="btn o w" data-x="list">Consolidated damage list (Excel)</button><button class="btn o w" data-x="dbt">Beneficiary list for DBT (Excel)</button>
         <div class="sub">Both use the cases shown in the filter above. The beneficiary list has full account numbers: send it only to the DC office.</div></div>` : ''}</div>`; };
-  const load = async () => { try { D = await api('rel36List', {}); } catch (e) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } draw(); };
+  const load = async () => { BZ = true; try { D = keep('rel36', await api('rel36List', {})); T = Date.now(); } catch (e) { BZ = false; staleMark(el, false); if (!D) { el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; return; } fail(e.message); } BZ = false; staleMark(el, false); draw(); };
+  { const r = await recall('rel36'); if (r) { D = r.d; T = r.t; staleMark(el, true); } }
   draw(); load();
   on(el, '[data-f]', 'click', b => { f = b.dataset.f; draw(); });
   on(el, '[data-c]', 'click', b => go('os-rel-case', { id: b.dataset.c }));

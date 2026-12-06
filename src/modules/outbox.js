@@ -3,6 +3,7 @@ import { $, $$, esc, on, dmy, hm } from '../core/dom.js';
 import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
 import { api } from '../core/api.js';
 import { kget, kput, kdel } from '../core/store.js';
+import { recall, keep, stamp, staleMark } from '../core/keep.js';
 import { me, role, rk } from '../core/session.js';
 import { register, go, back, current, redraw } from '../core/router.js';
 import { letterPDF, noText, nosNeeded } from '../core/doc.js';
@@ -33,9 +34,9 @@ export function toLetter(F, extra) {
 const fromLetter = (row) => { const D = row.data || {}; return D.form ? Object.assign({}, D.form) : { kind: row.kind, to: (D.to || []).join('\n'), subject: D.subject || '', paras: (D.paras || []).map(p => typeof p === 'string' ? p : [p.t].concat((p.sub || []).map(s => '- ' + s)).join('\n')), copies: (D.copies || []).map(t => ({ k: '', t })), reply_due: row.reply_due || '' }; };
 
 /* ---------- the list ---------- */
-let LIST = null, LAT = 0;
-async function loadList(f) { if (!f && LIST && Date.now() - LAT < 30000) return LIST; LIST = await api('out30List', {}, { timeout: 60000 }); LAT = Date.now(); return LIST; }
-const dropList = () => { LIST = null; };
+let LIST = null, LAT = 0, LT = 0, LBUSY = false, NOREC = false;
+async function loadList(f) { if (!f && LIST && Date.now() - LAT < 30000) return LIST; LIST = keep('out30', await api('out30List', {}, { timeout: 60000 })); LAT = LT = Date.now(); return LIST; }
+const dropList = () => { LIST = null; NOREC = true; };
 const nowIso = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const noReply = r => r.status === 'ISSUED' && r.reply_due && !r.reply_at;
 const overdue = r => noReply(r) && String(r.reply_due).replace('T', ' ') < nowIso();
@@ -73,7 +74,7 @@ register('os-out', { title: 'Outbox', async render(el, a, ctx) {
     const mine = R.filter(r => r.status === 'DRAFT' && r.made_by === me().user_id);
     const L = C[a.f] || R;
     const head = a.f === 'sign' ? (teh ? 'Waiting for your signature' : 'Waiting for the Tehsildar') : a.f === 'send' ? 'Signed · to send' : a.f === 'reply' ? 'Replies due' : 'All letters';
-    el.innerHTML = `<div class="pg nr st30"><div class="ttl"><div><div class="sub">Tehsil Kastigarh · dispatch register</div><h1 class="t">Outbox</h1></div><button class="btn" id="nw">${svg('plus', 16)}New letter</button></div>
+    el.innerHTML = `<div class="pg nr st30"><div class="ttl"><div><div class="sub">Tehsil Kastigarh · dispatch register</div><h1 class="t">Outbox</h1>${stamp(LT, LBUSY)}</div><button class="btn" id="nw">${svg('plus', 16)}New letter</button></div>
       <button class="cd ser" id="ser" ${D.can.nazir ? '' : 'disabled'}><span><small>Next dispatch number</small><b>${ser.next || '–'}</b><em>${esc(ser.suffix || '/Nazir/TKG')}</em></span>${ser.set ? pill('Confirmed by Nazir', 'g') : pill('Nazir to set', 'a')}</button>
       <div class="chips">${[['sign', 'To sign'], ['send', 'To send'], ['reply', 'Replies due'], ['all', 'All']].map(x => `<button data-f="${x[0]}" class="${a.f === x[0] ? 'on' : ''}">${x[1]}${x[0] !== 'all' ? ' · ' + C[x[0]].length : ''}</button>`).join('')}</div>
       ${mine.length && a.f !== 'all' ? `<div class="hd2">My drafts <span>${mine.length}</span></div><div class="cd pl0">${mine.map(r => rowHtml(r)).join('')}</div>` : ''}
@@ -84,7 +85,9 @@ register('os-out', { title: 'Outbox', async render(el, a, ctx) {
   on(el, '[data-o]', 'click', b => { const r = (LIST.rows || []).find(x => x.out_id === b.dataset.o); if (r) openRow(r); });
   on(el, '#nw', 'click', () => go('os-out-new', {}));
   on(el, '#ser', 'click', () => seriesSheet());
-  draw(LIST); try { draw(await loadList(a.fresh)); a.fresh = 0; } catch (e) { if (!LIST) el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; else fail(e.message); }
+  if (!LIST && !NOREC) { const r = await recall('out30'); if (r) { LIST = r.d; LT = r.t; } }
+  const fresh = LIST && Date.now() - LAT < 30000 && !a.fresh; LBUSY = !fresh; staleMark(el, LIST && !fresh); draw(LIST);
+  try { const d = await loadList(a.fresh); NOREC = false; LBUSY = false; staleMark(el, false); draw(d); a.fresh = 0; } catch (e) { LBUSY = false; staleMark(el, false); if (!LIST) el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; else { draw(LIST); fail(e.message); } }
 }, refresh() { LAT = 0; return redraw(); } });
 
 function seriesSheet() {

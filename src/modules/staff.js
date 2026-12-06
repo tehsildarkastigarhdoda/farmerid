@@ -2,12 +2,13 @@
 import { $, esc, on, initials, ago, N } from '../core/dom.js';
 import { svg, toast, fail, busy, pill, sk, openSheet, closeSheet } from '../core/ui.js';
 import { api } from '../core/api.js';
+import { recall, keep, stamp, staleMark } from '../core/keep.js';
 import { me, role } from '../core/session.js';
 import { register, go, current, back, redraw } from '../core/router.js';
 import { VERSION } from '../core/config.js';
 
-let D = null, at = 0;
-const load = async f => { if (!f && D && Date.now() - at < 60000) return D; D = await api('staff30', {}, { timeout: 60000 }); at = Date.now(); return D; };
+let D = null, at = 0, DT = 0, BZ = false;
+const load = async f => { if (!f && D && Date.now() - at < 60000) return D; D = keep('staff30', await api('staff30', {}, { timeout: 60000 })); at = DT = Date.now(); return D; };
 const OFFICE = u => ['ADMIN', 'DA', 'NT'].indexOf(u.role) >= 0 || /\b(OQ|BCG|GQ)\b/.test(u.designation || '');
 const PATWARI = u => /patwari/i.test(u.designation || '');
 const tone = u => OFFICE(u) ? ['#EAF0F8', '#2F5D9E'] : PATWARI(u) ? ['#F0EEF7', '#5B4B8A'] : ['#FFF4E0', '#8A5300'];
@@ -38,7 +39,7 @@ register('os-staff', { title: 'Staff & logins', async render(el, a, ctx) {
     const n = k => U.filter(u => k === 'off' ? u.active !== 'Y' : u.active === 'Y' && F[k](u)).length;
     const groups = [['Office', L.filter(OFFICE)], ['Patwaris', L.filter(u => !OFFICE(u) && PATWARI(u))], ['Field staff', L.filter(u => !OFFICE(u) && !PATWARI(u))]].filter(g => g[1].length);
     const sort = A => A.slice().sort((x, y) => (x.active === y.active ? 0 : x.active === 'Y' ? -1 : 1) || String(x.name).localeCompare(y.name));
-    el.innerHTML = `<div class="pg nr st30"><div class="sub">TehsilOS · ${esc(D.tehsils.map(t => t.name).join(' and '))}</div><h1 class="t">Staff &amp; logins</h1>
+    el.innerHTML = `<div class="pg nr st30"><div class="sub">Daftr · ${esc(D.tehsils.map(t => t.name).join(' and '))}</div><h1 class="t">Staff &amp; logins</h1>${stamp(DT, BZ)}
       <div class="r2"><button class="btn" id="add">${svg('plus', 18)}Add a person</button><button class="btn o" id="inv">${svg('wa', 18)}WhatsApp invite</button></div>
       <label class="srch">${svg('search', 18)}<input id="q" placeholder="Search name, post, mobile" value="${esc(st.q)}" aria-label="Search"></label>
       <div class="chips">${[['all', 'All'], ['office', 'Office'], ['ph', 'Patwaris'], ['field', 'Field'], ['off', 'Switched off']].map(x => `<button data-f="${x[0]}" class="${st.f === x[0] ? 'on' : ''}">${x[1]} · ${n(x[0])}</button>`).join('')}${D.pins.length ? `<button data-f="pins" class="${st.f === 'pins' ? 'on' : ''}">PIN requests · ${D.pins.length}</button>` : ''}</div>
@@ -53,7 +54,9 @@ register('os-staff', { title: 'Staff & logins', async render(el, a, ctx) {
     on(el, '#add', 'click', () => go('os-person', { id: '' }));
     on(el, '#inv', 'click', () => wa(`TehsilOS – Tehsil Kastigarh\nOpen: https://tehsildarkastigarhdoda.github.io/farmerid/app.html\nLog in with your first name. First PIN: 1234 – then set your own 4-digit PIN.`));
     on(el, '[data-ap]', 'click', b => busy(b, 'Approving', async () => { const r = await api('pinApprove', { req_id: b.dataset.ap }, { write: 1 }); await load(true); draw(); resetDone(r, true); })); }
-  draw(); try { await load(a.fresh); a.fresh = 0; draw(); } catch (e) { if (!D) el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; else fail(e.message); }
+  if (!D) { const r = await recall('staff30'); if (r) { D = r.d; DT = r.t; } }
+  const fresh = D && Date.now() - at < 60000 && !a.fresh; BZ = !fresh; staleMark(el, D && !fresh);
+  draw(); try { await load(a.fresh); a.fresh = 0; BZ = false; staleMark(el, false); draw(); } catch (e) { BZ = false; staleMark(el, false); if (!D) el.innerHTML = `<div class="pg nr"><div class="cd er">${esc(e.message)}</div></div>`; else { draw(); fail(e.message); } }
 }, refresh() { at = 0; const c = current(); if (c) c.args.fresh = 1; return redraw(); } });
 
 function wa(t) { const u = 'https://wa.me/?text=' + encodeURIComponent(t); window.open(u, '_blank', 'noopener'); }
